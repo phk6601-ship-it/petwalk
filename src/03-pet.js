@@ -12,6 +12,7 @@ const SPR={};let sprN=0;
 const cached=(key,f)=>SPR[key]||(sprN++>900&&(sprN=0,Object.keys(SPR).forEach(k=>delete SPR[k])),SPR[key]=f());
 /* 나이가 들면 털빛이 옅어지고 얼굴이 하얘진다 */
 const furNow=()=>{const f=FURS[PET.fur][1];return PET.old?cached('fur'+PET.fur+PET.old,()=>f.map((c,i)=>i&&i<4?mixHex(c,'#c9c2cc',PET.old*.13):c)):f};
+const gray=(x,y)=>((Math.imul(x*73856093^y*19349663,2654435761)>>>0)%100)<16;   // 드문드문 난 흰 털
 const mixHex=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(lerp(v,rgb(b)[i],t)).toString(16).padStart(2,'0')).join('');
 const look=()=>`${PET.kind}${PET.fur}${PET.mark}${PET.collar}${PET.wear.hat|0}${PET.wear.scarf|0}${PET.wear.glasses|0}${PET.mud|0}${PET.old|0}`;
 /* 옆모습 한 장. pose: stand walk run air sit sleep dig, f: 장 번호 */
@@ -53,7 +54,7 @@ function headPx(p,x,y,g,F,LT,far,mood,dog,m,fast){
   if(m===3)p.tint(S,(i,j)=>(i>x+3&&i<x+6.5&&j<y)||((i-x-6)/6.5)**2+((j-y-5)/5.5)**2<1?lite:null);
   if(m===1)p.tint(S,(i,j)=>((i-x-1)/4.6)**2+((j-y+1.5)/5)**2<1?F[1]:null);
   if(m===2)p.tint(S,(i,j)=>(j<y-b*.42&&((i-x+40|0)%4)<2&&i>x-5&&i<x+6)||(i<x-a*.55&&((j-y+30|0)%4)<2)?F[1]:null);
-  if(PET.old)p.tint(S,(i,j)=>((i-x-5)/(5+PET.old*2))**2+((j-y-3)/(5+PET.old*1.6))**2<1||(PET.old>1&&j<y-2&&((i*3+j*5)&3)===0)?'#f4f0f2':null);
+  if(PET.old)p.tint(S,(i,j)=>((i-x-5)/(5+PET.old*2))**2+((j-y-3)/(5+PET.old*1.6))**2<1||(PET.old>1&&j<y-2&&gray(Math.round(i),Math.round(j)))?'#f4f0f2':null);
   // 주둥이
   if(dog)p.ell(x+a*.62,y+b*.4,4.8,3.4,LT,{line:false,dk:1,lt:0});else p.ell(x+a*.55,y+b*.42,3.7,2.8,LT,{line:false,dk:0,lt:0});
   const nx=Math.round(x+a*.62),ny=Math.round(y+b*.12);
@@ -90,7 +91,7 @@ function frontSpr(mood,o={}){return cached(`f${look()}${mood}${o.ear|0}${o.bath|
   if(m===1)p.tint(S,(x,y)=>((x-15)/14)**2+((y+6)/17)**2<1||((x+29)/9)**2+((y-19)/7)**2<1?F[1]:null);
   if(m===2)p.tint(S,(x,y)=>(y<-19+Math.abs(x)*.25&&((x+42|0)%9)<4&&Math.abs(x)<15)||(Math.abs(x)>25&&y>2&&y<20&&((y|0)%8)<3)?F[1]:null);
   if(m===3)p.tint(S,(x,y)=>Math.abs(x)<4+Math.max(0,(y+12)*.42)||(x/22)**2+((y-18)/18)**2<1?lite:null);
-  if(PET.old)p.tint(S,(x,y)=>(x/26)**2+((y-14)/22)**2<1||(PET.old>1&&((x*3+y*5)&3)===0&&y<-8)?'#f4f0f2':null);
+  if(PET.old)p.tint(S,(x,y)=>(x/26)**2+((y-14)/22)**2<1||(PET.old>1&&gray(x,y)&&y<-8)?'#f4f0f2':null);
   p.ell(0,14,dog?16:13,dog?11:9,LT,{line:false,dk:2,lt:0});
   for(const s of[-1,1]){const X=s*16,Y=-3,bx=(a,b,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)p.set(a+i,b+j,c)};
     if(mood==='happy'){for(let i=-5;i<=5;i++){const q=Math.round(Math.sqrt(30-i*i)*.8);p.set(X+i,Y+3-q,e).set(X+i,Y+4-q,e)}}
@@ -113,26 +114,56 @@ function frontSpr(mood,o={}){return cached(`f${look()}${mood}${o.ear|0}${o.bath|
 /* 노란 비옷을 입은 아이 */
 function kidSpr(pose,f,mood='normal',shoe=1){return cached(`k${pose}${f}${mood}${shoe}`,()=>{
   const Y=['#9a6414','#d99a24','#f7c93e','#ffe88a'],Yf=['#9a6414','#c4861f','#d99a24','#d99a24'],J=['#22305c','#33508a','#4a74b4','#7fa6d8'],T=['#14474f','#1f7a7a','#35b0a0','#8fe3cb'],SK=['#a8604a','#eab08c','#ffd6b4','#ffe8d0'],W=['#8a7f96','#d6d0dc','#ffffff','#ffffff'],e=LINE,p=new Px(74,80,36,72);
-  let u=0,hy=-43,lean=0;const crouch=pose==='sneak';if(crouch){u=6;lean=4}if(pose==='walk')u=f&1?-1:0;if(pose==='sit')u=9;if(pose==='ride')u=7;
+  let u=0,hy=-43,lean=0;const crouch=pose==='sneak';if(crouch){u=6;lean=4}if(pose==='walk')u=f&1?-1:0;if(pose==='sit'||pose==='bow')u=9;if(pose==='bow')lean=3;if(pose==='ride')u=7;
   const leg=(x,dx,l,far)=>{const yy=-17+u;p.cap(x,yy,x+dx,-6-l,2.8,2.5,far?[J[0],J[1],J[1],J[1]]:J,{dk:0,lt:far?0:1});if(!far&&!shoe){p.ell(x+dx+1.6,-2.4-l,4.2,2.2,W,{dk:1,lt:0});for(let i=-1;i<3;i++)p.set(x+dx+i,-5-l,'#35b0a0')}else{p.poly([[x+dx-3,-5.5-l],[x+dx+2,-5.5-l],[x+dx+6.5,-3-l],[x+dx+6.5,0-l],[x+dx-3,0-l]],RED,{dk:0,lt:1});for(let i=-3;i<7;i++)p.set(x+dx+i,-1-l,'#ffffff')}};
   if(pose==='walk'||pose==='carry'||crouch){const X=[4,1,-4,-1],L=[0,0,0,2];leg(-2.5,X[(f+2)&3],L[(f+2)&3],1);leg(2.5,X[f&3],L[f&3],0)}
   else if(pose==='air'){leg(-3,-3,3,1);leg(3,4,4,0)}
   else if(pose==='ride'){p.cap(1,-9,7,-4,2.9,2.7,J,{dk:0,lt:1});p.cap(7,-4,4,3,2.6,2.4,J,{dk:0,lt:1});p.poly([[1,2],[6,2],[10,5],[10,8],[1,8]],RED,{dk:0,lt:1})}
-  else if(pose==='sit'){p.cap(0,-5,13,-4,2.8,2.5,J,{dk:0,lt:1});p.poly([[13,-8],[17,-8],[18,0],[13,0]],RED,{dk:0,lt:1})}
+  else if(pose==='sit'||pose==='bow'){p.cap(0,-5,13,-4,2.8,2.5,J,{dk:0,lt:1});p.poly([[13,-8],[17,-8],[18,0],[13,0]],RED,{dk:0,lt:1})}
   else{leg(-3,0,0,1);leg(3,0,0,0)}
   const by=u;
   p.poly([[-15+lean*.4,-33+by],[-7,-34+by],[-7,-17+by],[-15,-17+by]],T,{dk:2,lt:1});p.poly([[-15,-25+by],[-11,-25+by],[-11,-20+by],[-15,-20+by]],T,{dk:0,lt:1});
   if(pose==='up'){p.cap(4,-31+by,14,-50+by,2.6,2.4,Yf,{dk:0,lt:0});p.ell(15,-52+by,2.2,2.2,SK,{dk:0})}
   p.poly([[-6+lean,-36+by],[6+lean,-36+by],[11,-14+by],[-11,-14+by]],Y,{dk:2,lt:2});for(const q of[-29,-24,-19])p.set(5+lean*.6,q+by,'#ffffff');
-  const hx=1+lean;hy+=by;
-  if(pose!=='up')if(pose==='fwd'||pose==='ride')p.cap(0,-30+by,13,-31+by,2.6,2.3,Y,{dk:1,lt:1});else if(pose==='carry'){}else if(crouch){p.cap(2,-29+by,13,-29+by,2.6,2.3,Y,{dk:1,lt:1})}else{const s=pose==='walk'?[-4,0,4,0][f&3]:0;p.cap(0,-30+by,s+1,-20+by,2.6,2.3,Y,{dk:0,lt:1});p.ell(s+1.4,-18+by,1.9,1.9,SK,{dk:0,lt:0})}
+  const hx=1+lean+(pose==='bow'?4:0);hy+=by+(pose==='bow'?6:0);
+  if(pose!=='up')if(pose==='fwd'||pose==='ride'||pose==='bow')p.cap(0,-30+by,13,-31+by,2.6,2.3,Y,{dk:1,lt:1});else if(pose==='carry'){}else if(crouch){p.cap(2,-29+by,13,-29+by,2.6,2.3,Y,{dk:1,lt:1})}else{const s=pose==='walk'?[-4,0,4,0][f&3]:0;p.cap(0,-30+by,s+1,-20+by,2.6,2.3,Y,{dk:0,lt:1});p.ell(s+1.4,-18+by,1.9,1.9,SK,{dk:0,lt:0})}
   p.ell(hx,hy,12.4,11.8,Y,{dk:3,lt:3});p.poly([[hx-9,hy-8],[hx-13,hy-13],[hx-3,hy-11]],Y,{dk:0,lt:1});
   const S=p.ell(hx+3.4,hy+1.4,8.4,8,SK,{dk:1,lt:0});p.tint(S,(x,y)=>y<hy-3.4+((x+60|0)%5<2?2:0)?(y<hy-5?'#5a3438':'#7d4a40'):null);
-  for(const X of[hx+2,hx+8]){const a=Math.round(X),b=Math.round(hy+1);if(mood==='happy')p.set(a-1,b+1,e).set(a,b,e).set(a+1,b+1,e);else if(mood==='wow'){for(let v=-1;v<3;v++)p.set(a,b+v,e).set(a+1,b+v,e);p.set(a,b-1,'#ffffff')}else if(mood==='closed')p.set(a-1,b+1,e).set(a,b+2,e).set(a+1,b+1,e);else p.set(a,b,e).set(a,b+1,e).set(a,b+2,e).set(a+1,b,e).set(a+1,b+1,e).set(a+1,b+2,e).set(a,b,'#ffffff')}
+  for(const X of[hx+2,hx+8]){const a=Math.round(X),b=Math.round(hy+1);if(mood==='happy')p.set(a-1,b+1,e).set(a,b,e).set(a+1,b+1,e);else if(mood==='wow'){for(let v=-1;v<3;v++)p.set(a,b+v,e).set(a+1,b+v,e);p.set(a,b-1,'#ffffff')}else if(mood==='sad'||mood==='cry'){const far=X>hx+5,br='#5a3438';p.set(a+(far?2:-2),b-2,br).set(a+(far?1:-1),b-3,br).set(a,b-3,br);
+      if(mood==='sad')p.set(a,b,e).set(a+1,b,e).set(a,b+1,e).set(a+1,b+1,e).set(a,b+2,'#8fd3f0').set(a+1,b+2,'#d8f3ff').set(a,b,'#ffffff');else p.set(a-1,b+1,e).set(a,b+2,e).set(a+1,b+1,e).set(a,b+3,'#d8f3ff').set(a,b+4,'#8fd3f0').set(a,b+5,'#d8f3ff')}
+    else if(mood==='closed')p.set(a-1,b+1,e).set(a,b+2,e).set(a+1,b+1,e);else p.set(a,b,e).set(a,b+1,e).set(a,b+2,e).set(a+1,b,e).set(a+1,b+1,e).set(a+1,b+2,e).set(a,b,'#ffffff')}
   p.row(hx-1,hy+5,'pp',{p:'#f58c86'}).row(hx+10,hy+5,'p',{p:'#f58c86'});const mx=Math.round(hx+5),my=Math.round(hy+6);
-  if(mood==='happy')p.row(mx-1,my,'kkk',{k:'#a82a3a'}).row(mx-1,my+1,'krk',{k:'#a82a3a',r:'#ff9aa0'});else if(mood==='wow')p.row(mx,my,'kk',{k:'#a82a3a'}).row(mx,my+1,'kk',{k:'#a82a3a'}).row(mx,my+2,'kk',{k:'#a82a3a'});else p.row(mx-1,my,'k.k',{k:'#a8604a'}).set(mx,my+1,'#a8604a');
+  if(mood==='happy')p.row(mx-1,my,'kkk',{k:'#a82a3a'}).row(mx-1,my+1,'krk',{k:'#a82a3a',r:'#ff9aa0'});else if(mood==='wow')p.row(mx,my,'kk',{k:'#a82a3a'}).row(mx,my+1,'kk',{k:'#a82a3a'}).row(mx,my+2,'kk',{k:'#a82a3a'});else if(mood==='sad'||mood==='cry')p.row(mx-1,my+1,'k.k',{k:'#8f4a3c'}).set(mx,my,'#8f4a3c');else p.row(mx-1,my,'k.k',{k:'#a8604a'}).set(mx,my+1,'#a8604a');
   if(pose==='up'){p.cap(-5,-31+by,-16,-49+by,2.6,2.4,Y,{dk:0,lt:1});p.ell(-17,-51+by,2.2,2.2,SK,{dk:0})}
   if(pose==='hide'||crouch){const L=LEAF.green,R=seeded(4);p.cap(15,-8+by*.4,16,-34+by,1.2,1,BARK,{dk:0,lt:0});if(pose!=='hide')canopy(p,[[16,-33+by,7]],L,R);else canopy(p,[[13,-22+by,9],[14,-36+by,10],[9,-29+by,8]],L,R)}
+  p.ink();return p.done()})}
+/* 가까이에서 본 아이 얼굴. st: 0 울음을 참음, 1 눈물이 고임, 2 흐느낌, 3 얼굴을 묻음 */
+function kidFace(st,quiver=0){return cached(`kf${st}${quiver}`,()=>{
+  const Y=['#9a6414','#d99a24','#f7c93e','#ffe88a'],SK=['#a8604a','#eab08c','#ffd6b4','#ffe8d0'],H=['#3d2228','#5a3438','#7d4a40','#96604f'],e=LINE,p=new Px(150,140,72,74);
+  p.poly([[-30,-38],[-46,-50],[-44,-55],[-12,-49]],Y,{dk:2,lt:2});p.ell(0,0,51,49,Y,{dk:6,lt:5});p.ell(5,7,38,36,['#9a6414','#b87a1c','#b87a1c','#c4861f'],{dk:0,lt:0});
+  const S=p.ell(6,9,34.5,33,SK,{dk:3,lt:0});
+  // 앞머리: 가닥이 눈썹 위로 흘러내린다
+  p.tint(S,(x,y)=>{const u=(x-6)/34,edge=-9-10*(1-u*u)+Math.abs(((x+70)%13)-6.5)*1.15+(x<-10?7:0)+(x>24?6:0);return y<edge?(y<edge-9?H[1]:((x*3+y)&7)<2?H[3]:H[2]):y<edge+2?'#e39c7c':null});
+  const px=(a,b,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)p.set(a+i,b+j,c)},wet='#a5dcf2',hi='#e8f9ff';
+  // 울어서 붉어진 눈가와 코, 볼
+  const blush=(X,Y0,rx,ry,c)=>{for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx;i++)if((i/rx)**2+(j/ry)**2<=1){const q=p.get(X+i,Y0+j);if(q===SK[2]||q==='#fcc4a8')p.set(X+i,Y0+j,c)}};
+  for(const s of[-1,1]){if(st)blush(6+s*15,12,10,st>1?8:6,'#fcc4a8');if(st>1)blush(6+s*15,12,7,5,'#f7b095');blush(6+s*20,24,6,3,'#f9b19c')}
+  px(5,18,4,2,'#ee9078');px(5,20,4,1,'#d9765f');px(6,18,1,1,'#ffd9c8');
+  for(const s of[-1,1]){const X=6+s*15,B=st>1?-3:-5;
+    // 안쪽이 올라간 눈썹
+    for(let i=0;i<=11;i++){const x=X+s*(i-5),y=B+Math.round(i*i*.045)+(st>1&&i<3?1:0);p.set(x,y,H[1]).set(x,y+1,H[1]);if(i>1&&i<9)p.set(x,y+2,H[2])}
+    if(st<2){for(let j=-6;j<=6;j++)for(let i=-5;i<=5;i++)if((i/5.2)**2+(j/6.2)**2<=1)p.set(X+i,8+j,j<-1?e:j<3?'#3d2a48':'#5f4a78');px(X-3,4,3,3,'#ffffff');px(X+1,9,2,2,'#c8b8e0');
+      for(let i=-6;i<=6;i++){p.set(X+i,2+Math.round(Math.abs(i)*.34),e).set(X+i,1+Math.round(Math.abs(i)*.34),e)}
+      // 아래 눈꺼풀에 고인 눈물
+      const n=st?4:2;for(let k=0;k<n;k++)for(let i=-5+(k>1?0:1);i<=5-(k>1?0:1);i++)if(Math.abs(i)<6-(3-k)*.8)p.set(X+i,14-k,k===n-1?hi:wet);if(st)px(X-4,13,2,1,'#ffffff')}
+    else{ // 꼭 감은 눈
+      for(let i=-7;i<=7;i++){const y=11+Math.round((1-(i/7)**2)*3.4);p.set(X+i,y,e).set(X+i,y+1,e)}for(const k of[-6,-1,4])p.set(X+k*s,15+(Math.abs(k)<3?2:0),e).set(X+k*s+s,16+(Math.abs(k)<3?2:0),e);p.set(X-s*8,9,'#d98a70').set(X-s*7,8,'#d98a70');
+      for(let i=-4;i<=4;i++)p.set(X+i,16+Math.round((1-(i/7)**2)*.9),wet)}
+    if(st>1||st===1&&s<0){const tr=2,x0=X+s*3;for(let y=16;y<37;y++){const x=x0+Math.round(Math.sin((y-16)*.13)*2)*s;if(p.get(x,y)&&p.get(x,y)!==LINE)for(let q=0;q<tr;q++)p.set(x+q,y,q===0?hi:wet)}}}
+  // 떨리는 입
+  const m='#8f3f3a',qv=quiver?1:0;if(st===0){for(let i=-5;i<=5;i++)p.set(7+i,29+Math.round(i*i*.07),m)}
+  else if(st===1){for(let i=-6;i<=6;i++)p.set(7+i,29+Math.round(i*i*.09)+((i+qv)&3?0:1),m);px(5,33,5,1,'#e39c7c')}
+  else{p.part((x,y)=>y>=28+((x-7)**2)*.045&&y<=33-((x-7)**2)*.02+qv&&Math.abs(x-7)<8,['#8f3f3a','#7a2a30','#8f2f38','#8f2f38'],{dk:0,lt:0});px(4,29,7,1,'#fff1ea');px(5,36+qv,5,1,'#e39c7c')}
   p.ink();return p.done()})}
 /* 물건들 */
 const IT={};

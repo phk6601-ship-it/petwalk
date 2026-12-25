@@ -36,24 +36,58 @@ async function lastWalk(){
 
 /* 언덕: 이별 */
 const HL={ownParts:1,zoom:1,zt:1,v:'winter',br:2,held:0,hold:0,petOn:1,kidP:'sit',kidM:'normal',kx:-20,step:[],
-  update(dt){const wt=this.v==='winter'?10:3;if(Math.random()<dt*wt)part({k:this.v==='winter'?undefined:'petal',x:G.cam.x+rand(-G.VW/2,G.VW/2+150),y:-G.VH*.6,vx:-rand(10,34),vy:rand(34,64),vr:2,life:11,s:rand(3,6),col:this.v==='winter'?'#ffffff':pick(['#f7c3cb','#fde3e4','#f2a6b6']),floor:rand(0,60)});if(this.held&&this.can){this.hold+=dt;if(Math.random()<dt*1.6)hearts(rand(0,50),-50,1);if(G.t>(this.pT||0)){this.pT=G.t+1.3;SND.play('heart')}}this.zoom+=(this.zt-this.zoom)*Math.min(1,dt*1.6);if(Math.abs(this.zt-this.zoom)<.02)this.zoom=this.zt;if(this.walk){this.kx+=60*dt;this.ph=(this.ph||0)+dt*7}},
+  update(dt){const wt=this.v==='winter'?10:3;if(Math.random()<dt*wt)part({k:this.v==='winter'?undefined:'petal',x:G.cam.x+rand(-G.VW/2,G.VW/2+150),y:-G.VH*.6,vx:-rand(10,34),vy:rand(34,64),vr:2,life:11,s:rand(3,6),col:this.v==='winter'?'#ffffff':pick(['#f7c3cb','#fde3e4','#f2a6b6']),floor:rand(0,60)});if(this.held&&this.can){this.hold+=dt;if(G.t>(this.pT||0)){this.pT=G.t+1.2+this.hold*.16;SND.play('heart')}}if(this.cu)this.upClose(dt);this.zoom+=(this.zt-this.zoom)*Math.min(1,dt*1.6);if(Math.abs(this.zt-this.zoom)<.02)this.zoom=this.zt;if(this.walk){this.kx+=60*dt;this.ph=(this.ph||0)+dt*7}},
   press(){this.held=1},release(){this.held=0},drag(){},
-  draw(){const w=G.PW,h=G.PH,gy=G.gy,A=season(this.v);cx.drawImage(skyOf(this.sky||'dawn'),0,0);sea(gy-40,gy+4,this.v==='winter'?['#8a7ab0','#7a74b0','#6a6caa','#5a62a0']:['#6fc4e0','#5ab8dc','#4aa8d4','#3a98c8'],'#ffe9c8');if(this.sun!==undefined){const y=gy-38-this.sun*46,x=w*.66|0;for(let j=-13;j<=13;j++){const Y0=Math.round(y+j);if(Y0<gy-40){const q=Math.round(Math.sqrt(169-j*j));box(j<-3?'#fffbe0':'#ffe9a0',x-q,Y0,q*2,1)}}}
+  draw(){if(this.cu)return this.close();const w=G.PW,h=G.PH,gy=G.gy,A=season(this.v);cx.drawImage(skyOf(this.sky||'dawn'),0,0);sea(gy-40,gy+4,this.v==='winter'?['#8a7ab0','#7a74b0','#6a6caa','#5a62a0']:['#6fc4e0','#5ab8dc','#4aa8d4','#3a98c8'],'#ffe9c8');if(this.sun!==undefined){const y=gy-38-this.sun*46,x=w*.66|0;for(let j=-13;j<=13;j++){const Y0=Math.round(y+j);if(Y0<gy-40){const q=Math.round(Math.sqrt(169-j*j));box(j<-3?'#fffbe0':'#ffe9a0',x-q,Y0,q*2,1)}}}
     spr(A.tree[this.v==='winter'?0:3],X(-200),gy+4);tile(A.ground,40,gy-4);if(gy+236<h)box(this.v==='winter'?'#332a48':'#3b2338',0,gy+236,w,h);if(this.v!=='winter')for(let i=0;i<14;i++)spr(A.deco[i%5],w*(i/14)+6,gy+3+(i&1)*21);
     for(const s of this.step){const a=clamp((G.t-s.t)*1.4,0,1);cx.globalAlpha=a;spr(cached('foot'+this.v,()=>grid(`.a.a.\na.a.a\n.aaa.\naaaaa\n.aaa.`,{a:this.v==='winter'?'#7f9cc4':'#96643c'})),X(s.x),gy+13+(s.i&1)*4);cx.globalAlpha=1}
     const kx=X(this.kx);spr(kidSpr(this.walk?'walk':this.kidP,this.walk?(this.ph|0)&3:0,this.kidM),kx,gy+(this.kidP==='sit'&&!this.walk?15:13));if(this.off&&this.petOn){spr(IT.hat,kx-26,gy+12);spr(IT.glasses,kx-26,gy+17)}const PW0=PET.wear;if(this.off)PET.wear={...PW0,hat:0,glasses:0};if(this.petOn){const b=Math.sin(G.t*this.br)>0&&this.br?1:0,im=petSpr('sleep',0,this.pm||'tired',this.wag?[-1,0,1,0][G.t*4&3]:0,1);cx.globalAlpha=this.pa??1;if(this.wk)spr(petSpr('walk',(G.t*5|0)&3,'happy',[-1,0,1,0][G.t*6&3],1),kx+36,gy+16);else spr(im,kx+20,gy+6-b);cx.globalAlpha=1}PET.wear=PW0;if(this.shoe)spr(IT.shoe,kx+30,gy+14);drawParts();
     if(this.zoom>1){const z=this.zoom,W=w/z,H=h/z,x0=clamp(kx+12-W/2,0,w-W),y0=clamp(gy-16-H*.52,0,h-H);cx.drawImage(cv,x0,y0,W,H,0,0,w,h)}}};
+/* 가까이에서: 친구를 품에 안은 아이. st는 울음의 깊이, near는 얼굴을 기댄 정도 */
+HL.upClose=function(dt){this.near+=((this.nearT||0)-this.near)*Math.min(1,dt*1.1);
+  const gap=[0,2.7,1.15][this.st];if(gap&&G.t>(this.tT||0)){this.tT=G.t+gap*rand(.75,1.25);this.tears.push({s:this.st===1?-1:(this.ts=-(this.ts||1)),t:0})}
+  for(const q of this.tears)q.t+=dt;this.tears=this.tears.filter(q=>q.t<2.5);
+  if(this.st===2&&G.t>(this.sT||0)){this.sT=G.t+rand(3.4,4.8);this.sob=G.t;SND.play('sob')}};
+HL.close=function(){
+  const w=G.PW,h=G.PH,mx=w>>1,my=Math.round(h*(h>w?.52:.57)),n=this.near;cx.drawImage(skyOf('dawn'),0,0);box('rgba(34,22,78,.34)',0,0,w,h);drawParts();
+  // 흐느낄 때만 어깨가 살짝 들썩인다
+  const d=G.t-(this.sob??-9),up=this.st===2&&d<.75?(d<.14||d>.24&&d<.38?-2:d>.58?1:0):0,br=this.br&&Math.sin(G.t*this.br)>0?1:0;
+  const kx=mx-24+Math.round(n*8),ky=my-30+Math.round(n*7)+up,px=mx+25,py=my+40-br;
+  spr(cached('coat',()=>{const Y=['#9a6414','#d99a24','#f7c93e','#ffe88a'],p=new Px(230,190,115,30);
+    const f=(x,y)=>y>-14&&y<158&&(Math.abs(x)<34+Math.sqrt(Math.max(0,1-((44-Math.min(44,y))/58)**2))*42-14+Math.max(0,y-44)*.12),S=p.part(f,Y,{dk:5,lt:4});
+    // 옷 주름
+    p.tint(S,(x,y)=>{if(Math.abs(x+4-(y-20)*.05)<.8&&y>18)return Y[0];for(const[a,b,l,k]of[[-22,40,34,.5],[-62,60,44,-.25],[-30,84,30,.35]]){const t=y-b;if(t>0&&t<l&&Math.abs(x-a-t*k)<1.1*(1-t/l)+.5)return Y[1]}return null});
+    return p.ink().done()}),kx-4,ky+44);
+  // 친구 뒤로 감아 올린 팔
+  spr(cached('armB',()=>{const Y=['#9a6414','#d99a24','#f7c93e','#ffe88a'],p=new Px(150,110,20,80);p.cap(26,-10,62,-26,13,13,Y,{dk:4,lt:3});p.cap(62,-26,84,-34,13,11,Y,{dk:4,lt:3});return p.ink().done()}),px-38,py+8);
+  const W0=PET.wear;PET.wear={...W0,hat:0,glasses:0,scarf:1};const pm=this.pm==='closed'?'closed':'tired';spr(turned('cp'+look()+pm,frontSpr(pm),38),px,py);PET.wear=W0;
+  const st=this.st,qv=st===2&&(G.t*5&1)?1:0,step=n>.5?3:2;spr(turned('ck'+st+qv,kidFace(st,qv),step),kx,ky);
+  // 눈물이 볼을 타고 내려와 목도리에 떨어진다
+  const an=step/40*TAU,co=Math.cos(an),si=Math.sin(an);
+  for(const q of this.tears){const t=Math.min(1,q.t/1.6),e=t*t,lx=6+q.s*(18+e*3),ly=17+e*24,X0=kx+lx*co-ly*si,Y0=ky+lx*si+ly*co,f=Math.max(0,q.t-1.6),y=Y0+f*f*190;if(y>py+46)continue;box('#7cc4e4',X0-1,y,3,4);box('#d8f3ff',X0-1,y+1,2,2);box('#ffffff',X0-1,y,1,1);box('#a5dcf2',X0,y-1,1,1)}
+  // 감싸 안은 팔과 쓰다듬는 손
+  spr(cached('arm',()=>{const Y=['#9a6414','#d99a24','#f7c93e','#ffe88a'],p=new Px(190,80,95,40);p.cap(-74,20,30,6,15,12,Y,{dk:4,lt:3});p.ell(42,4,10,9,['#a8604a','#eab08c','#ffd6b4','#ffe8d0'],{dk:2,lt:2});for(const i of[0,1,2])p.cap(47,-1+i*5,54,1+i*5,2.4,2.2,['#a8604a','#eab08c','#ffd6b4','#ffe8d0'],{dk:0,lt:0});return p.ink().done()}),mx-8,my+92+up);
+  {const s=this.held&&this.can?Math.sin(G.t*1.7)*5:0;spr(cached('hand',()=>{const K=['#a8604a','#eab08c','#ffd6b4','#ffe8d0'],p=new Px(60,50,30,24);p.ell(6,-2,10,8.5,K,{dk:2,lt:2});for(const i of[0,1,2])p.cap(0,-5+i*5,-10+i,-1+i*5.4,2.8,2.5,K,{dk:0,lt:1});return p.ink().done()}),px+38+s,py-27+Math.abs(s)*.3)}
+  if(h>my+124){tile(season('winter').ground,30,my+112);if(my+352<h)box('#332a48',0,my+352,w,h)}
+  if(this.flake!==undefined){const t=Math.min(1,(G.t-this.flake)/2.6),X0=lerp(px+34,px+3,t)+Math.sin(t*9)*5*(1-t),Y0=lerp(-6,py+4,t);box('#ffffff',X0-1,Y0,3,1);box('#ffffff',X0,Y0-1,1,3)}};
 const SAYS=[['고마워. 내 친구가 되어 줘서.','꼬리가 톡, 하고 움직였어요.'],['사랑해. 아주 많이.','내 손을 한 번, 천천히 핥아 줬어요.'],['미안해. 더 많이 놀아 줄걸.',`괜찮다는 듯 이마를 내 손에 기댔어요.`],['네가 있어서 하루하루가 신났어.','귀가 쫑긋, 아기 때처럼 섰어요.'],['내 신발, 가져가도 돼.','눈이 초승달처럼 휘었어요. 웃은 것 같아요.'],['이제 푹 쉬어도 돼.','길고 편안한 숨을 내쉬었어요.']];
-async function hillStart(){G.scene=HL;Object.assign(HL,{v:'winter',sky:'dawn',sun:undefined,br:2,held:0,hold:0,can:0,petOn:1,pa:1,off:0,zoom:1,zt:1,kidP:'sit',kidM:'normal',pm:'tired',wag:0,walk:0,wk:0,kx:-20,step:[],shoe:0});G.parts=[];Object.assign(G.cam,{x:0,y:0});season('spring');bare();buttons();SND.music('still');await fade(.1);await unfade(1.4);await wait(.6);
+async function hillStart(){G.scene=HL;Object.assign(HL,{cu:0,st:0,near:0,nearT:0,tears:[],stroke:0,flake:undefined,sob:-9,v:'winter',sky:'dawn',sun:undefined,br:2,held:0,hold:0,can:0,petOn:1,pa:1,off:0,zoom:1,zt:1,kidP:'sit',kidM:'normal',pm:'tired',wag:0,walk:0,wk:0,kx:-20,step:[],shoe:0});G.parts=[];Object.assign(G.cam,{x:0,y:0});season('spring');bare();buttons();SND.music('still');await fade(.1);await unfade(1.4);await wait(.6);
   await say('처음 함께 바다를 봤던 언덕이에요. 해가 뜨기 전, 하늘이 조금씩 밝아져요.');await say(`${J(N(),'은/는')} 내 무릎 위에서 바다를 바라봤어요.`);if(G.wish)await say(`여름밤, 별똥별에 빌었던 소원이 생각났어요. 「${G.wish}」`)}
 async function goodbye(){
-  await hillStart();HL.off=1;await say('모자와 안경을 벗겨 옆에 가지런히 두고, 목도리를 다시 여며 줬어요.');HL.zt=2;await wait(1.6);await say('하고 싶은 말이 있어요. 지금 해야 하는 말이요.');let left=[...SAYS];
-  for(let i=0;i<3;i++){const ops=i<2?left.slice(0,3+i).concat(i?[]:[]):left.slice(0,4),k=await choose(['무슨 말을 해 줄까요?','또 해 주고 싶은 말은?','마지막으로 한마디만 더.'][i],ops.map(o=>o[0])),o=ops[k];left=left.filter(q=>q!==o);HL.kidM='closed';await say(o[0],'나');HL.pm='happy';HL.wag=1;SND.play(i<2?'purr':'heart');await wait(.7);await say(o[1]);HL.pm='tired';HL.wag=0;HL.kidM='normal'}
-  await say(`${N()}의 숨이 천천히, 아주 천천히 느려져요.`);HL.br=1.1;HL.can=1;hint('화면을 가만히 누른 채 쓰다듬어 줘요');await until(()=>{HL.br=lerp(1.1,.45,clamp(HL.hold/9,0,1));return HL.hold>9});HL.can=0;hint('');HL.pm='closed';SND.music(null);await wait(2.4);HL.br=0;await wait(2.2);
-  await say(`${J(N(),'은/는')} 내 품에서, 편안히 잠들었어요.`);HL.kidM='closed';await wait(1.6);HL.zt=1;HL.sun=0;const t0=G.t;await until(()=>{HL.sun=ease(Math.min(1,(G.t-t0)/5));return G.t-t0>5});await say('해가 떠올랐어요. 따뜻했어요. 꼭 네 등처럼.');await wait(1);await fade(2.2);
+  await hillStart();HL.off=1;HL.kidM='sad';await say('모자와 안경을 벗겨 옆에 가지런히 두고, 목도리를 다시 여며 줬어요.');HL.zt=2;await wait(1.6);await say('하고 싶은 말이 있어요. 지금 해야 하는 말이요.');let left=[...SAYS];
+  for(let i=0;i<3;i++){const ops=i<2?left.slice(0,3+i):left.slice(0,4);if(i===2)await say('목이 메어서, 말이 잘 나오지 않았어요.');const k=await choose(['무슨 말을 해 줄까요?','또 해 주고 싶은 말은?','마지막으로 한마디만 더.'][i],ops.map(o=>o[0])),o=ops[k];left=left.filter(q=>q!==o);if(i)HL.kidM='cry';await say(o[0],'나');HL.pm='closed';HL.wag=1;SND.play(i<2?'purr':'heart');await wait(.9);await say(o[1]);HL.pm='tired';HL.wag=0;HL.kidM=i<1?'sad':'cry'}
+  await say('웃으면서 보내 주고 싶었어요. 그래서 꾹 참았어요.');await fade(.9);
+  // 가까이에서
+  G.parts=[];HL.cu=1;HL.st=0;HL.br=1.1;HL.pm='tired';HL.sob=-9;await unfade(1.2);await wait(1);await say(`${N()}의 숨이 천천히, 아주 천천히 느려져요.`);
+  HL.can=1;hint('화면을 가만히 누른 채 쓰다듬어 줘요');await until(()=>{HL.br=lerp(1.1,.42,clamp(HL.hold/11,0,1));HL.st=HL.hold>4.5?1:0;if(HL.hold>2)$('hint').classList.remove('on');return HL.hold>11});HL.can=0;HL.stroke=1;hint('');
+  HL.pm='closed';SND.play('sigh');await wait(1.6);HL.br=0;SND.music(null);await wait(3.2);
+  await say(`…${J(N(),'아/야')}?`,'나');await wait(1.4);HL.flake=G.t;await wait(3.4);await say('대답 대신, 눈송이 하나가 가만히 내려앉았어요.');await wait(.8);
+  HL.stroke=0;HL.st=2;HL.sT=G.t;await wait(2.6);await say(`${J(N(),'은/는')} 내 품에서, 편안히 잠들었어요.`);SND.music('still');HL.nearT=1;await wait(1.8);await say('참으려고 했는데, 눈물이 자꾸만 흘러내렸어요.');await wait(2.2);await say('조금만. 조금만 더 이렇게 안고 있을게.','나');await wait(3);await fade(1.6);
+  // 다시 멀리서, 해가 뜬다
+  Object.assign(HL,{cu:0,flake:undefined,tears:[],zoom:2,zt:2,kidP:'bow',kidM:'cry'});G.parts=[];await unfade(1.4);await wait(1.2);HL.zt=1;HL.sun=0;const t0=G.t;await until(()=>{HL.sun=ease(Math.min(1,(G.t-t0)/6));return G.t-t0>6});await say('해가 떠올랐어요. 따뜻했어요. 꼭 네 등처럼.');await wait(1.6);await fade(2.2);
   // 다시 봄
-  Object.assign(HL,{v:'spring',sky:'spring',sun:undefined,petOn:0,kidP:'stand',kidM:'normal',kx:-90,shoe:0});G.parts=[];await wait(1.2);await seasonCard('다시, 봄','');SND.music('dusk');await unfade(2);await wait(1);await say('봄이 다시 왔어요. 나무에 꽃이 피고, 바다는 여전히 파래요.');await say('나는 이제 혼자 걸어요. 그런데 이상하죠.');
-  HL.walk=1;G.cam.x=0;for(let i=0;i<9;i++){await wait(.55);HL.step.push({x:HL.kx+46,t:G.t,i});SND.note(TUNE[i])}HL.walk=0;HL.kidP='stand';await wait(.6);await say('내 발자국 옆에, 자꾸 작은 발자국이 보이는 것 같아요.');HL.shoe=1;HL.kidM='wow';await wait(.6);await say('그날 아침, 내 신발 한 짝이 조금 축축했어요.');await say('아침 이슬 때문이었을까요?');HL.kidM='happy';hearts(HL.kx+60,-40,6);SND.play('voice');photo('다시 봄, 너와 걷는 길',HL.kx+20,-90,480);await wait(1.4);await fade(1.4)}
+  Object.assign(HL,{v:'spring',sky:'spring',sun:undefined,petOn:0,kidP:'stand',kidM:'sad',kx:-90,shoe:0});G.parts=[];await wait(1.2);await seasonCard('다시, 봄','');SND.music('dusk');await unfade(2);await wait(1);await say('봄이 다시 왔어요. 나무에 꽃이 피고, 바다는 여전히 파래요.');await say('나는 이제 혼자 걸어요. 그런데 이상하죠.');
+  HL.walk=1;G.cam.x=0;for(let i=0;i<9;i++){await wait(.55);HL.step.push({x:HL.kx+46,t:G.t,i});SND.note(TUNE[i])}HL.walk=0;HL.kidP='stand';await wait(.6);await say('내 발자국 옆에, 자꾸 작은 발자국이 보이는 것 같아요.');HL.shoe=1;HL.kidM='wow';await wait(.6);await say('그날 아침, 내 신발 한 짝이 조금 축축했어요.');await say('아침 이슬 때문이었을까요?');HL.kidM='happy';SND.note(81);await wait(.5);photo('다시 봄, 너와 걷는 길',HL.kx+20,-90,480);await wait(1.4);await fade(1.4)}
 async function together(){
   await hillStart();await say('해가 떠오르자, 눈밭이 온통 금빛이 됐어요.');HL.sun=0;const t0=G.t;await until(()=>{HL.sun=ease(Math.min(1,(G.t-t0)/3.5));return G.t-t0>3.5});HL.pm='happy';HL.wag=1;SND.play('voice');await say(isDog()?'멍. (조금만 더 걷자.)':'야옹. (아직 갈 데가 많잖아.)',N());HL.kidM='happy';await say(`${J(N(),'이/가')} 내 무릎에서 내려와, 눈 위에 발자국을 찍었어요.`);
   SND.music('dusk');HL.kidP='stand';HL.walk=1;HL.wk=1;for(let i=0;i<10;i++){await wait(.5);HL.step.push({x:HL.kx+20,t:G.t,i});SND.note(TUNE[i])}photo('천천히, 오래오래 함께',HL.kx+30,-80,460);await say('빠르지 않아도 괜찮아요. 멀리 못 가도 괜찮아요.');await say('우리는 천천히, 오래오래 함께 걸었어요.');await fade(1.6);HL.walk=HL.wk=0}
