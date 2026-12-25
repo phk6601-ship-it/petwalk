@@ -1,8 +1,8 @@
 /* ───────── 교실에서 할 때: 방 번호, 잠금, 겨울 문 ───────── */
 let cls=null;
 function mkClass(){
-  // 깃허브 주소에서만 교실 모드. ?solo 는 잠금 없이 혼자 하기
-  if(QS.has('solo')||!(DEMO||/\.github\.io$/.test(location.hostname)))return null;
+  // 보통은 Firebase 없이 바로 시작한다. 주소에 ?c 가 있을 때만 방 번호로 들어가는 교실 모드
+  if(QS.has('solo')||!(DEMO||QS.has('c')))return null;
   const c={on:1,locked:true,st:null,me:null,online:true},id=LS.get('dev')||(()=>{const v=Math.random().toString(36).slice(2,10);LS.set('dev',v);return v})();let bound=0;
   const lock=()=>{const open=isOpen(c.st)&&c.online&&c.me;c.locked=!open;const cover=!!c.me&&!open;show('lock',cover);if(cover){IN.l=IN.r=IN.down=IN.hold=0;document.activeElement?.blur?.();$('loT').textContent=c.online?'잠깐 멈춤':'인터넷을 연결하는 중';$('loP').textContent=c.online?'선생님이 켜면 이어서 할 수 있어요':'연결되면 이어서 할 수 있어요'}SND.sleep(cover||document.hidden)};
   const petInfo=()=>({kind:PET.kind,fur:PET.fur,mark:PET.mark,collar:PET.collar,name:PET.name,wear:PET.wear,grow:PET.grow,old:PET.old|0});
