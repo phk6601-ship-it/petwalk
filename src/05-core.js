@@ -21,11 +21,11 @@ const up=e=>{if(!ptr||e.pointerId!==ptr.id)return;G.scene?.release?.(ptr.x,ptr.y
 document.addEventListener('contextmenu',e=>e.preventDefault());
 function hold(id,on,off){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();SND.init();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');on()});const f=()=>{b.classList.remove('on');off&&off()};b.addEventListener('pointerup',f);b.addEventListener('pointercancel',f);b.addEventListener('lostpointercapture',f)}
 hold('bL',()=>IN.l=1,()=>IN.l=0);hold('bR',()=>IN.r=1,()=>IN.r=0);
-hold('bJ',()=>G.scene?.jump?.(),()=>G.scene?.jumpEnd?.());hold('bA',()=>{if(talk)return;IN.hold=1;G.scene?.act?.()},()=>{if(IN.hold){IN.hold=0;G.scene?.actEnd?.()}});hold('bD',()=>IN.down=1,()=>IN.down=0);
+hold('bJ',()=>G.scene?.jump?.(),()=>G.scene?.jumpEnd?.());hold('bA',()=>{if(talk)return;IN.hold=1;G.scene?.act?.()},()=>{if(IN.hold){IN.hold=0;G.scene?.actEnd?.()}});hold('bD',()=>IN.down=1,()=>IN.down=0);hold('bF',()=>{if(!talk)F.feed()});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key;
   if(talk&&(k===' '||k==='Enter')){e.preventDefault();if(!e.repeat)talkTap();return}
   if(k==='ArrowLeft'||k==='a')IN.l=1;else if(k==='ArrowRight'||k==='d')IN.r=1;else if(k==='ArrowDown'||k==='s')IN.down=1;
-  else if(k==='ArrowUp'||k==='w'){if(!e.repeat)G.scene?.jump?.()}
+  else if(k==='ArrowUp'||k==='w'){if(!e.repeat)G.scene?.jump?.()}else if(k==='f'){if(!e.repeat&&G.foodOn)F.feed()}
   else if(k===' '&&e.target.tagName!=='BUTTON'){if(!e.repeat){G.scene?.keyAct?G.scene.keyAct():(IN.hold=1,G.scene?.act?.())}}else return;e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a')IN.l=0;if(k==='ArrowRight'||k==='d')IN.r=0;if(k==='ArrowDown'||k==='s')IN.down=0;if(k===' '&&IN.hold){IN.hold=0;G.scene?.actEnd?.()}});
 addEventListener('blur',()=>{IN.l=IN.r=IN.down=0});
@@ -45,7 +45,7 @@ async function say(s,who=''){if(talk)talkEnd();const me=talk={s,n:0,at:performan
   await until(()=>{if(talk!==me)return true;const n=Math.min(s.length,Math.max(me.n,Math.floor((G.t-me.t0)*34)));if(n!==me.n||n===s.length){me.n=n;const e=$('talkT');if(e.textContent.length!==n)e.textContent=s.slice(0,n)}return me.done});if(talk===me)talkEnd()}
 let noteT=0;function note(s,sec=2.6){$('note').textContent=s;$('note').classList.add('on');noteT=G.t+sec}
 function hint(s){$('hint').textContent=s;$('hint').classList.toggle('on',!!s)}
-function buttons({walk,jump,duck,act}={}){for(const[i,v]of[['bL',walk],['bR',walk],['bJ',jump],['bD',duck],['bA',act]])$(i).hidden=!v;if(act)$('bAt').textContent=act;if(!walk)IN.l=IN.r=0;if(!duck)IN.down=0}
+function buttons({walk,jump,duck,act,food}={}){G.foodOn=!!food;snackBtn();for(const[i,v]of[['bL',walk],['bR',walk],['bJ',jump],['bD',duck],['bA',act]])$(i).hidden=!v;if(act)$('bAt').textContent=act;if(!walk)IN.l=IN.r=0;if(!duck)IN.down=0}
 /* 고르기: 누른 번호를 돌려준다 */
 function choose(title,opts){$('chT').textContent=title;$('chO').replaceChildren(...opts.map((t,i)=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=t;b.onclick=()=>{SND.play('pop');choose.v=i};return b}));choose.v=null;show('choice');
   return until(()=>choose.v!==null).then(()=>{show('choice',false);return choose.v},e=>{show('choice',false);throw e})}
@@ -75,7 +75,7 @@ function photo(cap,wx,wy,w=470,screen){
 
 /* 저장 (이 기기에서만) */
 const KEY='walk-with-you';
-function save(ch){if(ch!==undefined)G.ch=ch;try{const o={pet:PET,photos:G.photos,ch:G.ch,berries:G.berries,gems:G.gems,wish:G.wish,letter:G.letter,done:G.done,secrets:[...G.secrets]};localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function save(ch){if(ch!==undefined)G.ch=ch;try{const o={pet:PET,photos:G.photos,ch:G.ch,berries:G.berries,gems:G.gems,wish:G.wish,letter:G.letter,done:G.done,secrets:[...G.secrets],snack:G.snack,own:[...G.own],stamps:[...G.stamps],stat:G.stat};localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 
 /* 되풀이 */

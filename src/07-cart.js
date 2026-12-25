@@ -94,4 +94,4 @@ async function dusk(){
   await say(isDog()?'멍. (저기도 가 보자.)':'야옹. (저기, 물고기 많겠다.)',N());
   await say(`${N()}의 등에 손을 얹어 봤어요. 아침보다 조금 더 커진 것 같아요.`);await wait(.4);
   photo('첫 번째 여행이 끝난 저녁',10,-95,480);await wait(.8);D.sleep=1;await wait(1);
-  await say(`${J(N(),'은/는')} 내 신발을 베고 잠들었어요.`);await say('오늘은 신발을 돌려 달라고 하지 않기로 했어요.');await wait(.6);await fade(1);return summer(0)}
+  await say(`${J(N(),'은/는')} 내 신발을 베고 잠들었어요.`);await say('오늘은 신발을 돌려 달라고 하지 않기로 했어요.');await wait(.6);await fade(1);await stampCard('봄');return summer(0)}

@@ -17,6 +17,7 @@ const SND=(()=>{
       if(mode==='cart'){tone(f(c[0]+12),next+B/2,.12,V*.8,'triangle',0,mus);hiss(next,.04,b===0?.09:.04,b===0?300:6000)}
       if((mode==='play'||mode==='sea')&&b)hiss(next,.03,.03,5200);next+=B;step++}}
   const FX={
+    bell(t){tone(2350,t,.5,.07);tone(3520,t+.02,.35,.035);tone(2640,t+.11,.45,.05)},munch(t){for(let i=0;i<3;i++)hiss(t+i*.13,.06,.12,rand(900,1500),2)},blow(t){hiss(t,.7,.09,900,.8,500)},
     voice(t){if(PET.kind==='dog'){const k=1.25-PET.grow*.3;for(const d of pick([[0],[0,.17]])){tone(620*k,t+d,.12,.32,'sawtooth',260*k);hiss(t+d,.08,.18,900,2)}}else{tone(560,t,.16,.16,'triangle',980);tone(980,t+.14,.34,.18,'triangle',470);tone(1960,t+.14,.25,.04,'sine',940)}},
     whine(t){tone(700,t,.45,.12,'triangle',1100);tone(1000,t+.4,.35,.1,'triangle',600)},
     purr(t){for(let i=0;i<9;i++)hiss(t+i*.07,.05,.12,PET.kind==='dog'?700:140,2)},

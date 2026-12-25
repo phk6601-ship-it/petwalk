@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #35b0a0;outline-offse
 #hud{position:fixed;left:calc(var(--l) + 14px);right:calc(var(--r) + 14px);top:calc(var(--t) + 12px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #menuB{pointer-events:auto;width:52px;height:52px;padding:0;display:grid;place-items:center}
 .cnt{display:flex;gap:14px;padding:6px 16px;font:700 22px/1.4 var(--f);font-variant-numeric:tabular-nums}
-.cnt span{display:flex;align-items:center;gap:6px}.cnt svg{width:24px;height:24px}
+.cnt span{display:flex;align-items:center;gap:6px}.cnt svg{width:24px;height:24px}.cnt img{height:24px;image-rendering:pixelated}
 #hud.bare .cnt,.cnt span:has(b:empty){display:none}#hud .g,#hud.cart .f{display:none}#hud.cart .g{display:flex}
 #talk{position:fixed;left:50%;top:calc(var(--t) + 76px);transform:translateX(-50%);width:min(92vw,660px);min-height:104px;padding:17px 46px 17px 24px;visibility:hidden;cursor:pointer;touch-action:none}
 #talk.on{visibility:visible}
@@ -92,18 +92,21 @@ button:focus-visible,input:focus-visible{outline:4px solid #35b0a0;outline-offse
 .pad button{pointer-events:auto;touch-action:none;width:78px;height:78px;border:0;background:#fffbe8;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset 0 -6px 0 #dccba4;display:grid;place-items:center;font:700 22px/1 var(--f);padding:0;color:var(--ink)}
 .pad svg{width:38px;height:38px}.pad .on{background:var(--sun);transform:translateY(3px)}
 #bA{width:96px;height:96px;background:#c8343c;color:#fff;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset 0 -6px 0 #8f2230,inset 0 5px 0 #f27a74}#bA.on{background:#8f2230}
+#bF{position:absolute;right:0;bottom:calc(100% + 18px);width:64px!important;height:64px!important}#bF[hidden]{display:none}#bF img{height:30px;image-rendering:pixelated}#bF b{position:absolute;right:-9px;top:-11px;min-width:28px;padding:0 5px;background:var(--sun);border:3px solid var(--ink);font:700 16.5px/22px var(--f);text-align:center}
+#bA.glow{animation:glow .9s infinite steps(2)}@keyframes glow{to{box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),0 0 0 11px #ffe36b,inset 0 -6px 0 #8f2230,inset 0 5px 0 #f27a74;background:#e0444c}}
+@media(prefers-reduced-motion:reduce){#bA.glow{animation:none;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),0 0 0 11px #ffe36b}}
 @media(max-width:420px){.pad{gap:12px}.pad button{width:64px;height:64px}#bA{width:84px;height:84px}}
 </style>
 <div id="hud" hidden>
   <button class="btn" id="menuB" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="5"><path d="M8 5v14M16 5v14"/></svg></button>
-  <div class="cnt sheet"><span class="f" title="모은 것"><svg viewBox="0 0 24 24"><path d="M4 9c0-6 16-6 16 0 0 7-8 13-8 13S4 16 4 9Z" fill="#e8584f" stroke="#43303a" stroke-width="2"/><path d="M6 5c4 3 8 3 12 0-3-4-9-4-12 0Z" fill="#6fa857"/></svg><b id="hB">0</b></span>
+  <div class="cnt sheet"><span class="f" title="모은 것"><img id="hI" alt=""><b id="hB">0</b></span>
   <span class="f" title="비밀 장소"><svg viewBox="0 0 24 24"><path d="M12 2q2 8 10 10-8 2-10 10-2-8-10-10 8-2 10-10Z" fill="#f6c945" stroke="#43303a" stroke-width="2" stroke-linejoin="round"/></svg><b id="hS">0/9</b></span>
   <span class="g" title="수정"><svg viewBox="0 0 24 24"><path d="m12 2 8 8-8 12L4 10Z" fill="#7fe0d8" stroke="#43303a" stroke-width="2" stroke-linejoin="round"/></svg><b id="hG">0</b></span></div>
 </div>
 <div id="note" class="sheet" role="status"></div><div id="hint" role="status"></div>
 <div id="talk" class="sheet" aria-live="polite"><div id="talkW"></div><p id="talkT"></p><svg viewBox="0 0 24 24" aria-hidden="true"><path shape-rendering="crispEdges" d="M3 7h18v3h-3v3h-3v3h-6v-3H6v-3H3Z" fill="#c8343c"/></svg></div>
 <div class="pad lft"><button id="bL" aria-label="왼쪽으로 걷기" hidden><svg viewBox="0 0 24 24"><path shape-rendering="crispEdges" d="M14 4h3v16h-3v-2h-3v-2H8v-3H5v-2h3V8h3V6h3Z" fill="currentColor"/></svg></button><button id="bR" aria-label="오른쪽으로 걷기" hidden><svg viewBox="0 0 24 24"><path shape-rendering="crispEdges" d="M10 4H7v16h3v-2h3v-2h3v-3h3v-2h-3V8h-3V6h-3Z" fill="currentColor"/></svg></button><button id="bD" hidden>숙이기</button></div>
-<div class="pad rgt"><button id="bA" hidden><span id="bAt"></span></button><button id="bJ" aria-label="점프" hidden><svg viewBox="0 0 24 24"><path shape-rendering="crispEdges" d="M10 3h4v3h3v3h3v3h-5v8H9v-8H4V9h3V6h3Z" fill="currentColor"/></svg></button></div>
+<div class="pad rgt"><button id="bF" hidden><img id="bFi" alt=""><b id="bFn"></b></button><button id="bA" hidden><span id="bAt"></span></button><button id="bJ" aria-label="점프" hidden><svg viewBox="0 0 24 24"><path shape-rendering="crispEdges" d="M10 3h4v3h3v3h3v3h-5v8H9v-8H4V9h3V6h3Z" fill="currentColor"/></svg></button></div>
 <div id="veil"></div>
 
 <style>
@@ -123,11 +126,16 @@ button:focus-visible,input:focus-visible{outline:4px solid #35b0a0;outline-offse
   <p id="alC">이야기를 보고 마음이 무거워졌다면, 옆에 있는 친구나 가족, 선생님과 이야기를 나눠 봐요.</p>
   <div class="row" style="justify-content:center"><button class="btn go" id="alB">돌아가기</button><button class="btn" id="alR">편지 고쳐 쓰기</button><button class="btn" id="alA">다른 친구 만나기</button></div>
 </section>
-<div id="menu" role="dialog" aria-modal="true" aria-label="잠깐 멈춤" hidden><div class="sheet"><h2>잠깐 쉬어요</h2><div class="row" style="justify-content:flex-start"><button class="btn go" id="mGo">계속 걷기</button><button class="btn" id="mAl">앨범</button><button class="btn" id="mS">소리 끄기</button><button class="btn" id="mNew">처음부터</button></div><div id="mPick"><p>장면 골라서 해 보기</p><div id="mList"></div></div></div></div>
+<div id="menu" role="dialog" aria-modal="true" aria-label="잠깐 멈춤" hidden><div class="sheet"><h2>잠깐 쉬어요</h2><div class="row" style="justify-content:flex-start"><button class="btn go" id="mGo">계속 걷기</button><button class="btn" id="mAl">앨범</button><button class="btn" id="mCl">옷장</button><button class="btn" id="mSt">도장</button><button class="btn" id="mS">소리 끄기</button><button class="btn" id="mNew">처음부터</button></div><div id="mPick"><p>장면 골라서 해 보기</p><div id="mList"></div></div></div></div>
 
 <style>
 #choice{position:fixed;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none}#choice .sheet{pointer-events:auto;width:min(100%,560px);padding:20px 22px;max-height:88vh;overflow-y:auto}
 #choice h2{margin:0 0 14px;font:700 22px/1.4 var(--f)}#chO{display:grid;gap:14px}#chO .btn{font:400 22px/1.35 var(--f);text-align:left;padding:10px 18px}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(67,48,58,.72);overflow-y:auto}.ov .sheet{width:min(100%,660px);padding:20px 22px;text-align:center}.ov h2{margin:0 0 4px;font:400 33px/1.3 Galmuri14,var(--f)}.ov p{margin:0 0 16px}
+#clW{display:flex;gap:18px;align-items:center;margin:8px 0 18px}#clP{position:static;width:195px;flex:none;image-rendering:pixelated;background:#cfe6b8;border:3px solid var(--ink)}#clL{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}#clL button{min-height:76px;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;gap:4px;padding:8px 4px;font-size:16.5px}#clL button[aria-pressed=true]{background:var(--sun)}#clL img{height:30px;image-rendering:pixelated}
+#stL{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:16px 10px;margin:0 0 20px}.stp{display:grid;justify-items:center;align-content:start;gap:5px;opacity:.5}.stp i{width:78px;height:78px;display:grid;place-items:center;border:3px dashed #b9a88a;border-radius:50%}.stp img{height:33px;image-rendering:pixelated;filter:grayscale(1)}.stp b{font:700 16.5px/1.3 var(--f)}.stp span{font-size:16.5px;line-height:1.35;color:#6d5660}
+.stp.on{opacity:1}.stp.on i{border:4px solid #c8343c;outline:3px solid #c8343c;outline-offset:-11px;background:#fff1ea;transform:rotate(var(--r));animation:stmp .28s calc(var(--i)*.28s) both steps(4)}.stp.on img{filter:none}@keyframes stmp{from{transform:scale(2.4);opacity:0}to{opacity:1;transform:rotate(var(--r))}}@media(prefers-reduced-motion:reduce){.stp.on i{animation:none}}
+@media(max-width:520px){#clW{flex-direction:column}#clP{width:130px}#clL{width:100%;grid-template-columns:1fr 1fr}#stL{grid-template-columns:1fr 1fr}}@media(max-height:480px){#clP{width:130px}.ov .sheet{padding:12px 18px}.ov h2{font-size:22px}.ov p{margin-bottom:8px}}
 #season{position:fixed;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:var(--ink);color:#fffbe8}
 #season h2{margin:0;font:400 84px/1.15 Galmuri14,var(--f)}#season p{margin:0;font-size:22px;color:#ffd04d;min-height:33px}
 #letter{position:fixed;inset:0;overflow-y:auto;background:#cddff0;padding:calc(var(--t) + 22px) 16px calc(var(--b) + 28px);user-select:text}
@@ -141,6 +149,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #35b0a0;outline-offse
 #nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:12px 0}#nums button{min-height:50px;border:3px solid var(--ink);background:#fff;font:700 22px/1 var(--f)}#nums button[aria-pressed=true]{background:var(--sun)}#nums button:disabled{opacity:.35}
 </style>
 <div id="choice" role="dialog" aria-modal="true" hidden><div class="sheet"><h2 id="chT"></h2><div id="chO"></div></div></div>
+<div id="closet" class="ov" role="dialog" aria-modal="true" aria-label="옷장" hidden><div class="sheet"><h2>옷장</h2><div id="clW"><canvas id="clP" aria-hidden="true"></canvas><div id="clL"></div></div><button class="btn go" id="clB">다 입었어요</button></div></div>
+<div id="stamps" class="ov" role="dialog" aria-modal="true" aria-label="여행 도장" hidden><div class="sheet"><h2 id="stT"></h2><p id="stN"></p><div id="stL"></div><button class="btn go" id="stB">좋아요</button></div></div>
 <div id="season" hidden><h2 id="ssT"></h2><p id="ssS"></p></div>
 <section id="letter" hidden><div class="sheet"><h2 id="leN"></h2><p>함께 걸은 길을 떠올리며 편지를 써 봐요. 우리 집 반려동물이나 보고 싶은 누군가에게 써도 좋아요.</p><div id="leH"></div><label class="sr" for="leT">편지</label><textarea id="leT" maxlength="2000"></textarea><p id="leE" role="status"></p><label id="leS" hidden><input type="checkbox" id="leK">선생님께만 보여 드리기</label><button class="btn go" id="leG">편지를 다 썼어요</button></div></section>
 <div id="wait" class="cv" hidden><h2>겨울 문 앞이에요</h2><p>친구들이 다 올 때까지 조금만 기다려요. 선생님이 문을 열어 주면 함께 들어가요.</p><button class="btn" id="waA">그동안 앨범 보기</button></div>
@@ -150,7 +160,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #35b0a0;outline-offse
 <script>
 {
 /*SCRIPT*/
-window.__walk={G,F,B,C,D,FI,SW,NI,LP,KT,BR,HM,HL,NEED,kid,pet,go,IN,get talk(){return talk},get PET(){return PET}};
+window.__walk={G,F,B,C,D,FI,SW,NI,LP,KT,BR,HM,HL,NEED,kid,pet,go,IN,PETS:petSpr,front:frontSpr,IT,stampCard,handCare,get talk(){return talk},get PET(){return PET}};
 }
 </script>
 </body>

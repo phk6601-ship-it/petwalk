@@ -10,10 +10,10 @@ async function summer(part=0){
     await say(`그런데 ${N()}… 언제 이렇게 컸어요?`);await say(isDog()?'멍!!! (목소리도 커졌다)':'냐아아옹. (당당)',N());kid.mood='normal';
     await say(`봄에는 내가 ${J(N(),'을/를')} 안아 줬는데, 이제는 ${J(N(),'이/가')} 나를 태워 줄 수 있어요.`);
     hint('조개를 주우며 걸어요');await walkTo(900);hint('');await fishGame();
-    await say('배가 부르니 바다가 더 파랗게 보여요. 이제 헤엄치러 갈까요?');await walkTo(1840)}
+    note('남은 물고기는 간식 주머니에 챙겼어요.',3);await say('배가 부르니 바다가 더 파랗게 보여요. 이제 헤엄치러 갈까요?');await walkTo(1840)}
   if(part<2){mark(7);if(part===1){season('summer');await fade(.2)}else{pet.mood='happy';await say(isDog()?'멍! (타! 얼른 타!)':'야옹. (꽉 잡아. 떨어져도 난 몰라.)',N());await fade()}await swimGame()}
   if(part<3){mark(8);if(part===2)season('summer');await rescue();await fade(.8)}
-  mark(9);await starNight();await fade(1);return autumn(0)}
+  mark(9);await starNight();await fade(1);await stampCard('여름');return autumn(0)}
 
 /* 놀이 5. 물고기 낚아채기 */
 const FI={ownParts:1,obs:[],p:null,score:0,left:0,
@@ -43,11 +43,11 @@ const FI={ownParts:1,obs:[],p:null,score:0,left:0,
     if(this.on||this.left<41){const W=Math.min(120,w*.45)|0,X0=(w-W)>>1,Y0=G.PH-14;bar(X0,Y0,W,this.left/42,'#ffd04d','#fff0a0')}}};
 const bar=(x,y,W,n,c,h)=>{box(LINE,x-1,y-2,W+2,11);box(LINE,x-2,y-1,W+4,9);box('#fffbe8',x,y,W,7);box(c,x,y,Math.max(0,W*n),7);box(h,x,y+1,Math.max(0,W*n),2)};
 async function fishGame(){
-  await say('나루터에 앉으니 물고기가 폴짝폴짝 뛰어올라요. 점심거리다!');await fade();buttons();FI.init();G.scene=FI;SND.music('play');$('hS').textContent='';G.keepHud=1;$('hB').textContent=0;await unfade();
+  await say('나루터에 앉으니 물고기가 폴짝폴짝 뛰어올라요. 점심거리다!');await fade();buttons();FI.init();G.scene=FI;SND.music('play');$('hS').textContent='';G.keepHud=1;$('hB').textContent=0;$('hI').src=icon('fish');await unfade();
   await say('뛰어오르는 물고기를 눌러요. 장화랑 복어는 조심!');FI.on=1;FI.next=G.t+.3;hint('뛰어오르는 물고기를 눌러요');await wait(6);hint('');
   await until(()=>FI.left<=0);FI.on=0;FI.obs=[];FI.face='happy';FI.ft=9;SND.play('big');await wait(.6);
   await say(FI.score>=45?`${FI.score}점! 갈매기들이 구경하다가 박수를 쳤어요.`:FI.score>=22?`${FI.score}점! 둘이 배부르게 먹고도 남았어요.`:`${FI.score}점. 물고기는 조금이지만, 같이 먹으니 맛있어요.`);
-  photo('바닷가 점심시간',(G.PW/2)*U,(G.gy-12)*U,430,true);G.keepHud=0;await wait(.5);await fade();G.scene=F;hud();F.camTo=null;SND.music('sea');await unfade()}
+  photo('바닷가 점심시간',(G.PW/2)*U,(G.gy-12)*U,430,true);G.keepHud=0;earn('m1',FI.score>=45);G.snack.fish+=clamp(Math.round(FI.score/6),3,9);await wait(.5);await fade();G.scene=F;hud();F.camTo=null;SND.music('sea');await unfade()}
 
 /* 놀이 6. 파도 타기: 누르면 잠수, 떼면 솟아오르기 */
 const SW={ownParts:0,
@@ -55,7 +55,7 @@ const SW={ownParts:0,
   init(){this.amp=1;const o=[];let x=1000,i=0;const add=(k,X0,y,e)=>o.push({k,x:X0,y,...e});
     const pats=[X0=>{for(let j=0;j<8;j++)add('star',X0+j*52,-40-Math.sin(j/7*Math.PI)*170)},X0=>{for(let j=0;j<8;j++)add('shell',X0+j*52,50+Math.sin(j/7*Math.PI)*170)},X0=>{add('jelly',X0+90,150);for(let j=0;j<5;j++)add('star',X0+j*46,-50-Math.sin(j/4*Math.PI)*90)},X0=>{add('barrel',X0+80,0);for(let j=0;j<6;j++)add('shell',X0-60+j*56,60+Math.sin(j/5*Math.PI)*110)},X0=>{for(let j=0;j<12;j++)add(j<6?'shell':'star',X0+j*50,Math.sin(j/11*TAU)*150*1.05)},X0=>{add('jelly',X0+40,90);add('jelly',X0+210,210);for(let j=0;j<5;j++)add('shell',X0+90+j*30,270-j*36)},X0=>{add('whale',X0+160,6);for(let j=0;j<9;j++)add('star',X0+150+j*40,-190-Math.sin(j/8*Math.PI)*170)}];
     const ord=[0,1,0,2,3,6,4,1,3,5,2,6,4,3,5,0,2,6,5,4,3,1,6,4,2,5,0,3,6,4];for(const p of ord){pats[p](x);x+=[620,640,520,520,860,560,860][p]}
-    this.end=x+300;Object.assign(this,{o,x:0,y:10,vx:300,vy:0,got:0,hurt:0,inn:1,hold:0,go:0,rot:0,ph:0,mood:'happy',best:0,mode:'swim'})},
+    this.end=x+300;Object.assign(this,{o,x:0,y:10,vx:300,vy:0,got:0,hurt:0,hits:0,inn:1,hold:0,go:0,rot:0,ph:0,mood:'happy',best:0,mode:'swim'})},
   press(){this.hold=1},release(){this.hold=0},drag(){},act(){this.hold=1},actEnd(){this.hold=0},keyAct(){IN.hold=1;this.hold=1},
   update(dt){if(this.mode==='rescue')return this.upR(dt);
     this.hurt-=dt;this.ph+=dt*9;if(Math.random()<dt*1.5)part({k:'bubble',x:this.x+rand(-100,900),y:rand(80,330),vy:-rand(30,60),life:3,s:rand(5,9)});
@@ -67,7 +67,7 @@ const SW={ownParts:0,
       for(const q of this.o){if(q.got||Math.abs(q.x-this.x)>190)continue;const d=Math.hypot(q.x-this.x,(q.y-(this.y-32)));
         if(q.k==='star'||q.k==='shell'){if(d<64){q.got=1;this.got++;SND.play('gem');burst(q.x,q.y,4,{col:['#ffd84d','#ffffff'],v:120});$('hB').textContent=this.got}}
         else if(q.k==='whale'){if(Math.abs(q.x-this.x)<62&&this.y>-90){q.got=1;this.vy=-1010;this.y=Math.min(this.y,-30);this.inn=0;SND.play('scream');SND.play('whoosh');q.sp=G.t;G.shake=6;pop(this.x,-220,'고래 분수!','#1f6a72',11)}}
-        else if(this.hurt<0){const yy=q.k==='barrel'?this.surf(q.x)+6:q.y;if(Math.abs(q.x-this.x)<52&&Math.abs(yy-(this.y-20))<(q.k==='barrel'?44:52)){this.hurt=1.4;this.vx*=.6;const n=Math.min(3,this.got);this.got-=n;$('hB').textContent=this.got;SND.play(q.k==='jelly'?'no':'crash');G.shake=9;this.mood='wow';note(q.k==='jelly'?'찌릿! 해파리에 닿아서 털이 쭈뼛 섰어요.':'쿵! 떠내려온 통이에요. 뛰어넘거나 잠수해요.',1.8)}}}
+        else if(this.hurt<0){const yy=q.k==='barrel'?this.surf(q.x)+6:q.y;if(Math.abs(q.x-this.x)<52&&Math.abs(yy-(this.y-20))<(q.k==='barrel'?44:52)){this.hurt=1.4;this.hits++;this.vx*=.6;const n=Math.min(3,this.got);this.got-=n;$('hB').textContent=this.got;SND.play(q.k==='jelly'?'no':'crash');G.shake=9;this.mood='wow';note(q.k==='jelly'?'찌릿! 해파리에 닿아서 털이 쭈뼛 섰어요.':'쿵! 떠내려온 통이에요. 뛰어넘거나 잠수해요.',1.8)}}}
       if(this.hurt<.3)this.mood='happy'}
     G.cam.x=this.x+G.VW*.22;const cy=clamp(this.y*.5,-150,150)+(G.VH>G.VW?40:52);G.cam.y+=(cy-G.cam.y)*Math.min(1,dt*5)},
   upR(dt){const r=this.r;this.amp+=(2.2-this.amp)*dt;r.px+=r.pv*dt;r.pv*=Math.exp(-dt*1.4);if(r.on&&r.px<r.kx-70)r.px-=20*dt;r.kx+=Math.sin(G.t*.7)*9*dt;const c=(r.kx+Math.max(r.px,r.kx-G.VW*.72))/2;G.cam.x+=(c-G.cam.x)*Math.min(1,dt*3);G.cam.y=46;if(Math.random()<dt*4)part({x:G.cam.x+rand(-G.VW/2,G.VW/2+100),y:-G.VH*.6,vx:-90,vy:520,life:1.4,s:3,col:'#a5c8e8'})},
@@ -91,7 +91,7 @@ const SW={ownParts:0,
 async function swimGame(){
   SW.init();G.scene=SW;G.parts=[];show('hud');hud();G.keepHud=1;$('hB').textContent=0;$('hS').textContent='';buttons();SND.music('sea');G.cam.x=G.VW*.22;G.cam.y=50;await unfade();
   await say(`${N()}의 등에 올라타고 바다로! 꾹 누르면 잠수하고, 떼면 물 위로 솟아올라요.`);SW.go=1;buttons({act:'잠수'});hint('꾹 눌러 잠수, 떼면 점프!');await until(()=>SW.x>1700);hint('깊이 잠수했다 떼면 더 높이 뛰어요');await until(()=>SW.x>2900);hint('');
-  await until(()=>SW.x>SW.end*.45);photo('파도를 가르는 최고의 단짝',SW.x+10,SW.y-60,380);await until(()=>SW.x>SW.end);buttons();SW.go=0;SW.hold=0;G.gems=(G.gems||0)+SW.got;
+  await until(()=>SW.x>SW.end*.45);photo('파도를 가르는 최고의 단짝',SW.x+10,SW.y-60,380);await until(()=>SW.x>SW.end);buttons();SW.go=0;SW.hold=0;G.gems=(G.gems||0)+SW.got;earn('m2',SW.hits<=1);
   await say(`조개와 별을 ${SW.got}개나 모았어요! 이보다 더 신날 수 있을까요?`);SND.play('wind');await say('그때, 먼바다에서 커다란 파도가 밀려왔어요.');G.shake=22;SND.play('splash');await wait(.3);await fade(.25)}
 /* 구조: 부르면 언제나 달려온다 */
 async function rescue(){
@@ -112,6 +112,7 @@ const NI={ownParts:1,pts:[],lit:0,line:[],
     spr(A.tree[1],24,gy+4);tile(A.ground,100,gy-4);if(gy+236<G.PH)box('#3a3560',0,gy+236,w,G.PH);cx.fillStyle='rgba(26,24,74,.62)';cx.fillRect(0,gy-5,w,G.PH);
     const L=(a,b,c)=>{const[x0,y0]=this.pts[a],[x1,y1]=this.pts[b],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)if(i%3<2)box(c,lerp(x0,x1,i/n),lerp(y0,y1,i/n),1,1)};
     for(let i=1;i<this.show.length;i++)L(this.show[i-1],this.show[i],'#8fe0ff');for(let i=1;i<this.line.length;i++)L(this.line[i-1],this.line[i],'#ffe36b');
+    if(this.help!=null&&this.on){const[hx,hy]=this.pts[this.help],q=7+(Math.sin(G.t*4)>0?1:0);for(let i=0;i<28;i++){const a=i/28*TAU;box(i&1?'#fff6c0':'#ffe36b',hx+Math.cos(a)*q,hy+Math.sin(a)*q,1,1)}cx.globalAlpha=.35;disc('#ffe36b',hx,hy,6);cx.globalAlpha=1}
     this.pts.forEach((p,i)=>{const on=this.line.includes(i)||this.show.includes(i),tw=Math.sin(G.t*3+i*1.7)>0;disc(on?'#ffe36b':'#c8d2ff',p[0],p[1],on?3:2);box('#ffffff',p[0],p[1],1,1);if(tw||on){box(on?'#fff6c0':'#e6ecff',p[0]-5,p[1],11,1);box(on?'#fff6c0':'#e6ecff',p[0],p[1]-5,1,11)}});
     if(this.shoot&&this.shoot.t<1.5){const t=this.shoot.t/1.5,x=lerp(w*.1,w*.86,t),y=lerp(20,gy*.45,t);for(let i=0;i<34;i++){box(i<8?'#ffffff':i<20?'#ffe9a0':'#8fa6e8',x-i*1.6,y-i*.62,i<6?3:2,i<6?3:1)}}
     const cxx=w>>1;spr(IT.glow,cxx+62,gy+2);spr(kidSpr('sit',0,this.m||'normal'),cxx-20,gy+15);spr(petSpr(this.pose||'sit',0,this.pm||'normal',[-1,0,1,0][G.t*3&3],2),cxx+22,gy+16);spr(IT.fire[(G.t*8|0)%3],cxx+62,gy+17);drawParts(v=>Math.round(v/U),v=>Math.round(v/U))}};
@@ -125,12 +126,12 @@ async function starNight(){
   PET.grow=1.2;G.scene=NI;NI.pts=[];NI.show=[];NI.line=[];NI.on=0;NI.pose='sit';NI.pm='normal';NI.m='normal';NI.shoot=null;G.parts=[];bare();buttons();SND.music('night');await unfade(1);
   await say('밤이 됐어요. 모닥불 옆에 나란히 앉으니 별이 쏟아질 것 같아요.');await say('별을 이으면 별자리가 돼요. 이어지는 순서를 잘 기억했다가 그대로 눌러 봐요.');
   const third=SHAPES[PET.kind],list=[['신발 자리',SHAPES['신발 자리']],third,['단짝 자리',SHAPES['단짝 자리']]];
-  for(let r=0;r<3;r++){const[nm,sh]=list[r],n=sh.length;NI.set(sh);SND.music(null);await wait(.6);
+  let miss=0;NI.help=null;for(let r=0;r<3;r++){const[nm,sh]=list[r],n=sh.length;NI.set(sh);SND.music(null);await wait(.6);
     // 외워야 하는 길이가 조금씩 길어진다
     for(let from=0,len=[3,4,5][r];from<n;from+=len){const seg=[];for(let i=from;i<Math.min(n,from+len);i++)seg.push(i);if(from+len>=n)seg.push(0);
-      for(let ok=0;!ok;){hint('잘 봐요');NI.show=from?[from-1]:[];for(const i of seg){NI.show.push(i);SND.note(TUNE[i%13]);await wait([.62,.5,.42][r])}await wait(.4);NI.show=[];hint('이제 순서대로 눌러요');NI.on=1;ok=1;const base=NI.line.length;
-        for(const i of seg){NI.picked=null;await until(()=>NI.picked!==null);if(NI.picked!==i){SND.play('no');ok=0;NI.line.length=base;note('괜찮아요. 다시 보여 줄게요.',1.6);break}NI.line.push(i);SND.note(TUNE[i%13]);burst(NI.pts[i][0]*U,NI.pts[i][1]*U,6,{col:['#ffe36b','#ffffff'],v:90,g:60})}NI.on=0;await wait(.5)}}
+      for(let ok=0,bad=0;!ok;){hint('잘 봐요');NI.show=from?[from-1]:[];for(const i of seg){NI.show.push(i);SND.note(TUNE[i%13]);await wait([.62,.5,.42][r])}await wait(.4);NI.show=[];hint('이제 순서대로 눌러요');NI.on=1;ok=1;const base=NI.line.length;
+        for(const i of seg){NI.picked=null;NI.help=bad>1?i:null;await until(()=>NI.picked!==null);if(NI.picked!==i){SND.play('no');ok=0;bad++;miss++;NI.line.length=base;note(bad>1?'괜찮아요. 이번에는 별이 살짝 빛나며 도와줄 거예요.':'괜찮아요. 다시 보여 줄게요.',2);break}NI.line.push(i);SND.note(TUNE[i%13]);burst(NI.pts[i][0]*U,NI.pts[i][1]*U,6,{col:['#ffe36b','#ffffff'],v:90,g:60})}NI.on=0;NI.help=null;await wait(.5)}}
     hint('');SND.play('big');NI.m=NI.pm='happy';for(const p of NI.pts)burst(p[0]*U,p[1]*U,5,{col:['#ffe36b','#ffffff','#8fe0ff'],v:120,g:80});await wait(.7);await say(`${nm}가 완성됐어요!`);if(r===2)photo('우리가 이은 단짝 자리',G.PW/2*U,G.gy*.62*U,Math.min(G.VW,560),true);NI.m=NI.pm='normal'}
-  SND.music('night');NI.pts=[];NI.line=[];await wait(.4);NI.shoot={t:0};SND.play('whoosh');await wait(1.4);NI.m='wow';await say('방금 봤어요? 별똥별이에요! 얼른 소원을 빌어요.');
+  earn('m3',miss<=1);SND.music('night');NI.pts=[];NI.line=[];await wait(.4);NI.shoot={t:0};SND.play('whoosh');await wait(1.4);NI.m='wow';await say('방금 봤어요? 별똥별이에요! 얼른 소원을 빌어요.');
   const W=[`${J(N(),'이/가')} 오래오래 건강하게 해 주세요`,'내년 여름에도 여기 같이 오게 해 주세요','우리 둘이 언제까지나 단짝이게 해 주세요'];G.wish=W[await choose('어떤 소원을 빌까요?',W)];save();NI.m='closed';NI.shoot={t:0};SND.play('whoosh');await wait(1.2);
   await say(`「${G.wish}」`,'나');NI.pose='sleep';NI.pm='closed';await say(`${J(N(),'은/는')} 벌써 내 옆에서 코를 골아요. 여름밤이 천천히 깊어 갔어요.`);await wait(.8)}

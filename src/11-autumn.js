@@ -10,7 +10,7 @@ async function autumn(part=0){
   if(part<2){mark(11);if(part===1){season('autumn');await fade(.2)}else await fade();await kiteGame();await fade()}
   if(part<3){mark(12);G.scene=F;if(part===2||F.w!=='autumn'){F.build('autumn');F.reset(2100)}F.camTo=null;F.mode='walk';F.limitL=2000;pet.x=kid.x-70;pet.st='follow';show('hud');hud();SND.music('home');await unfade();await walkTo(3000);await say('개울이 나왔어요. 봄이라면 단숨에 뛰어넘었을 텐데.');await bridgeGame()}
   mark(13);G.scene=F;if(part===3||F.w!=='autumn'){F.build('autumn');F.reset(3500);F.limitL=3000}F.camTo=null;F.mode='walk';pet.st='follow';show('hud');hud();SND.music('home');await unfade();
-  F.free=true;F.limitR=1e9;buttons({walk:1,jump:1,act:'부르기'});await until(()=>kid.x>3760);F.free=false;buttons();kid.vx=0;SND.play('cough');pet.st='pose';pet.fix='sit';pop(pet.x,-100,'콜록…','#7a4a14',11);await wait(1);SND.play('cough');kid.dir=-1;kid.mood='wow';
+  F.free=true;F.limitR=1e9;buttons({walk:1,jump:1,act:'부르기',food:1});await until(()=>kid.x>3760&&pet.st!=='eat');F.free=false;buttons();kid.vx=0;SND.play('cough');pet.st='pose';pet.fix='sit';pop(pet.x,-100,'콜록…','#7a4a14',11);await wait(1);SND.play('cough');kid.dir=-1;kid.mood='wow';
   await say(`${J(N(),'이/가')} 기침을 해요. 숨도 조금 가빠 보여요.`);kid.mood='normal';await say('언덕 아래에 동물병원이 있어요. 가 보자.','나');pet.st='follow';await walkTo(4230);await say('의사 선생님이 청진기를 대고 한참 동안 귀를 기울였어요.');
   await say('나이가 많이 들었네요. 사람으로 치면 아흔 살쯤 된 거예요.','의사');await say('제가 뭘 잘못해서 그런 건가요?','나');await say('아니요. 아주 오래, 아주 많이 사랑받은 심장이에요. 그래서 여기까지 온 거예요.','의사');await say('낫게 하는 약은 없지만, 아프지 않게 도와줄 수는 있어요. 곁에 있어 주세요.','의사');
   await fade(.8);await careGame();await fade(1);return winter(0)}
@@ -38,7 +38,7 @@ async function leafGame(){
   await say('손가락으로 낙엽을 쓸어 내고, 반짝이는 걸 눌러 주워요.');LP.on=1;hint('낙엽을 쓸어 내요');await until(()=>LP.n>=1);hint('숨은 물건은 모두 7개예요');await until(()=>LP.n>=4);
   LP.on=0;hint('');LP.face='happy';SND.play('voice');await wait(.5);LP.jump=1;LP.jt=G.t;await wait(.55);LP.jump=2;SND.play('leaf');SND.play('land');G.shake=8;for(const l of LP.L){l.g=0;l.vx+=((G.PW>>1)-l.x)*rand(.6,1.6);l.vy-=rand(50,130)}
   await wait(1.3);photo('오랜만에 아기처럼 풍덩',(G.PW>>1)*U,(G.gy-24)*U,400,true);await say(`${J(N(),'이/가')} 낙엽 속으로 풍덩! 오랜만에 아기 때처럼 웃었어요.`);await wait(.3);LP.jump=0;LP.face='tired';await say('그러고는 금세 숨이 차서 다시 앉았어요.');
-  LP.on=1;hint('남은 물건도 마저 찾아요');await until(()=>LP.n>=7);hint('');LP.on=0;await wait(1.6);await say('찾은 공을 살짝 굴려 줬어요. 달려가는 대신, 코로 톡 밀어 돌려줬어요.');
+  LP.on=1;hint('남은 물건도 마저 찾아요');await until(()=>LP.n>=7);hint('');LP.on=0;await wait(1.6);await say('찾은 공을 살짝 굴려 줬어요. 달려가는 대신, 코로 톡 밀어 돌려줬어요.');await say('봄에는 그렇게 안 놓으려고 버티더니, 이제는 순순히 내어 줘요.');
   G.berries+=4;await fade();G.scene=F;F.camTo=null;F.mode='walk';pet.st='follow';show('hud');hud();SND.music('home');await unfade()}
 
 /* 놀이 9. 연날리기 */
@@ -73,7 +73,7 @@ const BR={ownParts:1,
     box('#38222e',L-2,gy+8,gw+4,40);box('#2f7fa8',L,gy+18,gw,30);box('#4cb4dc',L,gy+18,gw,10);for(let i=0;i<gw;i++)box('#c8f2fb',L+i,gy+17+Math.round(Math.sin(i*.2+G.t*3)),1,1);for(let i=0;i<7;i++)box('#a5e2f5',L+((i*31+G.t*14)%gw),gy+22+(i*5%18),5,1);
     for(let i=0;i<=this.w;i++)box('#fffbe8',L+i*c,gy+12,1,3);let x=L;for(const p of this.used){box(LINE,x,gy+7,p.v*c,8);box('#c99a72',x+1,gy+8,p.v*c-2,6);box('#e6c49a',x+1,gy+8,p.v*c-2,2);for(let i=1;i<p.v;i++)box('#a4705a',x+i*c,gy+8,1,6);x+=p.v*c}
     if(this.on){spr(txt(`지금 ${this.sum()}칸`,'#a8343c'),w>>1,gy-12)}
-    const px=this.px??L-26;spr(kidSpr(this.kp||'stand',G.t*7&3,this.km||'normal'),this.kx??L-52,gy+13);spr(petSpr(this.walk?'walk':this.rest?'sit':'stand',G.t*5&3,this.pm||'tired',[-1,0,1,0][G.t*3&3]),px,gy+(px>L-6&&px<R+6?11:16));drawParts(v=>Math.round(v/U),v=>Math.round(v/U));
+    const px=this.px??L-26;spr(kidSpr(this.kp||'stand',G.t*7&3,this.km||'normal'),this.kx??L-52,gy+13);spr(petSpr(this.walk?'walk':this.rest?'sit':'stand',this.walk?G.t*5&3:0,this.pm||'tired',[-1,0,1,0][G.t*3&3]),px,gy+(px>L-6&&px<R+6?11:16));drawParts(v=>Math.round(v/U),v=>Math.round(v/U));
     if(this.on){const W=38,X0=(w-this.ps.length*W)>>1,Y0=G.PH-34;this.ps.forEach((p,i)=>{const x=X0+i*W;box(LINE,x+1,Y0-8,W-3,34);box(p.on?'#b9a888':'#fffbe8',x+2,Y0-7,W-5,32);const n=p.v*5;box(LINE,x+W/2-n/2-1,Y0-2,n+1,8);for(let k=0;k<p.v;k++)box(p.on?'#96846a':'#c99a72',x+W/2-n/2+k*5,Y0-1,4,6);spr(txt(p.v+'칸',LINE,null),x+W/2-1,Y0+16)})}}};
 async function bridgeGame(){
   await fade();bare();buttons();BR.pm='tired';BR.km='normal';SND.music('kite');G.parts=[];G.scene=BR;
@@ -94,24 +94,50 @@ const roomSpr=(win)=>cached('room'+win+G.PW+'x'+G.PH,()=>{const w=G.PW,h=G.PH,[c
   for(const[px,s]of[[.14,0],[.86,1]])if(w>280){const X0=w*px-15|0,Y0=WY+8;f(LINE,X0-1,Y0-1,32,26);f('#fffbe8',X0,Y0,30,24);f(s?'#4aa3d8':'#8cc78a',X0+3,Y0+3,24,18);f(s?'#ffd04d':'#dd7597',X0+(s?16:8),Y0+7,7,7)}
   x.fillStyle='#c84f42';for(let j=-15;j<=15;j++){const q=Math.sqrt(1-(j/15.5)**2)*w*.36;x.fillStyle=Math.abs(j)>12?'#a83a34':Math.abs(j)>9?'#ffd9a0':'#c84f42';x.fillRect(w/2-q|0,fl+30+j,q*2|0,1)}return c});
 const HM={ownParts:1,win:'autumn',
-  init(win){needArt();Object.assign(this,{walk:0,down:0,mv:0,sx:0,win,face:'tired',need:null,on:0,ord:[0,1,2,3,4,5],love:0,blank:0,hold:0,held:0,ft:0,breath:2.2,kid:'normal'})},
+  init(win){needArt();Object.assign(this,{walk:0,down:0,mv:0,sx:0,win,face:'tired',need:null,g:null,offer:null,on:0,ord:[0,1,2,3,4,5],love:0,blank:0,hold:0,held:0,ft:0,breath:2.2,kid:'normal'})},
   at(){return[G.PW>>1,Math.round(G.PH*.7)-(G.PH<300?30:22)]},
-  press(sx,sy){const x=sx/U,y=sy/U,[a,b]=this.at();if(this.on){const W=36,X0=(G.PW-6*W)>>1,Y0=G.PH-46;if(y>Y0-6&&x>X0&&x<X0+6*W){this.pick=this.ord[(x-X0)/W|0];return}}if(Math.hypot(x-a,y-b)<60)this.held=1},release(){this.held=0},drag(sx,sy){const[a,b]=this.at();if(!this.on&&Math.hypot(sx/U-a,sy/U-b)<64)this.held=1},
-  update(dt){this.ft-=dt;if(this.held&&!this.on){this.hold+=dt;if(Math.random()<dt*3){const[a,b]=this.at();hearts((a+rand(-24,24))*U,(b-36)*U,1)}if(G.t>(this.pT||0)){this.pT=G.t+.9;SND.play('purr')}}if(this.win==='winter'&&Math.random()<dt*9)part({x:(G.PW/2+rand(-42,42))*U,y:(Math.max(26,Math.round(G.PH*.7)-150)+2)*U,vx:-8,vy:44,life:3.2,s:3,col:'#ffffff'})},
+  press(sx,sy){const x=sx/U,y=sy/U,[a,b]=this.at();if(this.g){Object.assign(this.g,{on:1,fx:x,fy:y});return}if(this.on){const W=36,X0=(G.PW-6*W)>>1,Y0=G.PH-46;if(y>Y0-6&&x>X0&&x<X0+6*W){this.pick=this.ord[(x-X0)/W|0];return}}if(Math.hypot(x-a,y-b)<60)this.held=1},release(){this.held=0;if(this.g)this.g.on=0},drag(sx,sy,dx,dy){const[a,b]=this.at();if(this.g){this.g.fx=sx/U;this.g.fy=sy/U;this.g.m=(this.g.m||0)+Math.hypot(dx,dy)/U;return}if(!this.on&&Math.hypot(sx/U-a,sy/U-b)<64)this.held=1},
+  update(dt){this.ft-=dt;if(this.g)this.stepCare(dt);if(this.held&&!this.on){this.hold+=dt;if(Math.random()<dt*3){const[a,b]=this.at();hearts((a+rand(-24,24))*U,(b-36)*U,1)}if(G.t>(this.pT||0)){this.pT=G.t+.9;SND.play('purr')}}if(this.win==='winter'&&Math.random()<dt*9)part({x:(G.PW/2+rand(-42,42))*U,y:(Math.max(26,Math.round(G.PH*.7)-150)+2)*U,vx:-8,vy:44,life:3.2,s:3,col:'#ffffff'})},
   draw(){const w=G.PW,[a,b]=this.at();cx.drawImage(roomSpr(this.win),0,0);drawParts(v=>Math.round(v/U),v=>Math.round(v/U));
     const q=cached('bed'+this.win,()=>{const p=new Px(170,80,85,30);p.ell(0,14,74,24,['#5a3838','#8f6040','#b8875a','#dcb27a'],{dk:4,lt:2});p.ell(0,9,62,17,['#5a3838','#d6b58a','#f2dcb4','#fff0d4'],{dk:2,lt:0});return p.ink().done()});spr(q,a,b+34);
     const br=Math.sin(G.t*this.breath)>0?0:1,fm=this.ft>0?this.face2||'happy':this.held&&!this.on?'closed':this.face;
     if(this.walk){const X0=a+this.sx;spr(frontSpr(fm),X0,b-6+(this.mv?(G.t*6&1):br));spr(bigShoe(),X0+(this.down?44:4),b+(this.down?84:22));if(this.toy)spr(IT.need[5],a+92,b+54);return}
     cx.save();cx.beginPath();cx.rect(0,0,w,b+60);cx.clip();spr(frontSpr(fm,{bath:1}),a,b+br);cx.restore();
     if(!this.blank)spr(cached('bedF',()=>{const p=new Px(170,80,85,30);p.part((x,y)=>y>8&&(x/74)**2+((y-14)/24)**2<1&&(x/62)**2+((y-6)/17)**2>=1,['#5a3838','#8f6040','#b8875a','#dcb27a'],{dk:4,lt:2});return p.ink().done()}),a,b+34);
-    const bl=cached('blk',()=>{const p=new Px(170,90,85,20),V=COLLARS[3];p.part((x,y)=>y>=-2&&Math.abs(x)<66-Math.max(0,y-30)*.7&&y<44&&y>=-2+Math.abs(x)*.12,V,{dk:4,lt:3});for(let y=6;y<44;y+=12)for(let x=-64;x<64;x++)if(p.get(x,y)&&p.get(x,y)!==V[0])p.set(x,y,V[3]);for(let x=-54;x<64;x+=18)for(let y=0;y<44;y++)if(p.get(x,y)&&p.get(x,y)!==V[0])p.set(x,y,V[3]);return p.ink().done()});if(this.blank)spr(bl,a,b+52);
+    const bl=cached('blk',()=>{const p=new Px(170,90,85,20),V=COLLARS[3];p.part((x,y)=>y>=-2&&Math.abs(x)<66-Math.max(0,y-30)*.7&&y<44&&y>=-2+Math.abs(x)*.12,V,{dk:4,lt:3});for(let y=6;y<44;y+=12)for(let x=-64;x<64;x++)if(p.get(x,y)&&p.get(x,y)!==V[0])p.set(x,y,V[3]);for(let x=-54;x<64;x+=18)for(let y=0;y<44;y++)if(p.get(x,y)&&p.get(x,y)!==V[0])p.set(x,y,V[3]);return p.ink().done()});if(this.blank)spr(bl,a,b+52);else if(this.g?.k===1)spr(bl,a,this.g.y);
     if(!this.blank){const f=furNow();for(const d of[-1,1])spr(cached('paw2'+look()+d,()=>{const p=new Px(34,24,17,12);p.ell(0,0,12,7,PET.mark===3?[f[0],shadeHex(f[4],-.12),f[4],f[4]]:f,{dk:2,lt:1});for(const t of[-4,1])p.set(t,4,f[0]).set(t,5,f[0]);return p.ink().done()}),a+d*24,b+54)}
-if(this.toy)spr(IT.need[5],a+92,b+54);
+if(this.toy&&this.g?.k!==5)spr(IT.need[5],a+92,b+54);if(this.offer){spr(handSpr(),this.offer.hx+15,this.offer.hy+8);spr(IT.berry,this.offer.x,this.offer.y)}if(this.g)this.drawCare();
     if(this.on){const W=36,X0=(w-6*W)>>1,Y0=G.PH-46;this.ord.forEach((k,i)=>{const x=X0+i*W;box(LINE,x+1,Y0-4,W-3,45);box('#fffbe8',x+2,Y0-3,W-5,43);box('#dccba4',x+2,Y0+37,W-5,3);spr(IT.need[k],x+W/2,Y0+9);spr(txt(NEED[k][0],LINE,null),x+W/2,Y0+29)});bar((w>>1)-45,Y0-20,90,this.love,'#ff8fae','#ffd3dc');spr(IT.heart,(w>>1)-54,Y0-17)}}};
+/* 고른 다음에는 손으로 직접 해 준다 */
+const handSpr=()=>cached('hand',()=>{const K=['#a8604a','#eab08c','#ffd6b4','#ffe8d0'],p=new Px(60,50,30,24);p.ell(6,-2,10,8.5,K,{dk:2,lt:2});for(const i of[0,1,2])p.cap(0,-5+i*5,-10+i,-1+i*5.4,2.8,2.5,K,{dk:0,lt:1});return p.ink().done()});
+const CARE=['그릇을 입가로 가져가 줘요','담요를 끌어 올려 덮어 줘요','빗으로 살살 여러 번 빗어 줘요','숟가락을 천천히 입가로 가져가요','뜨거워요! 꾹 눌러 호호 불어 줘요','공을 살살 굴려 줘요'];
+HM.stepCare=function(dt){const g=this.g,[a,b]=this.at();if(g.end)return;g.idle=g.on?0:g.idle+dt;
+  if(g.k===1){if(g.on)g.y=clamp(Math.min(g.y,lerp(g.y,g.fy,1-Math.exp(-dt*14))),g.ty,g.sy);g.n=clamp((g.sy-g.y)/(g.sy-g.ty),0,1);if(g.y<=g.ty+2){g.n=1;g.y=g.ty}if(g.on&&Math.random()<dt*7)SND.play('rub');return}
+  const hold=g.k===4&&g.blow<1;
+  if(g.back){g.bt+=dt*1.1;const u=ease(Math.min(1,g.bt));g.x=lerp(g.bx,g.sx,u);g.y=lerp(g.by,g.sy,u);if(g.bt>=1)g.n=1;return}
+  if(g.on&&!hold){const q=1-Math.exp(-dt*16);g.x=lerp(g.x,g.fx,q);g.y=lerp(g.y,g.fy,q)}else if(!g.on){const q=1-Math.exp(-dt*4);g.x=lerp(g.x,g.sx,q);g.y=lerp(g.y,g.sy,q)}
+  const near=Math.hypot(g.x-g.tx,g.y-g.ty)<(g.k===5?30:25),tick=(s,f)=>{if(G.t>(g.s||0)){g.s=G.t+s;f()}};
+  if(g.k===2){if(g.on&&Math.abs(g.x-a)<66&&Math.abs(g.y-b)<74){g.n=Math.min(1,g.n+(g.m||0)/330);if(g.m>1)tick(.16,()=>{SND.play('rub');part({x:g.x*U+rand(-10,10),y:g.y*U,vx:rand(-50,50),vy:-rand(20,70),g:90,life:1,s:4,col:FURS[PET.fur][1][3]})});if(g.n>.4){this.face2='closed';this.ft=.3}}g.m=0;return}
+  if(hold){if(g.on){g.blow+=dt/1.4;tick(.62,()=>SND.play('blow'));if(g.blow>=1){SND.play('pick');hint('딱 좋아요. 이제 입가로 가져가 줘요')}}return}
+  if(g.k===5){if(near&&g.on){g.back=1;g.bt=0;g.bx=g.x;g.by=g.y;SND.play('pop');this.face2='happy';this.ft=2;note('코로 톡. 다시 나한테 밀어 줬어요.',2)}return}
+  if(!near)return;
+  if(g.k===3&&!g.no){g.no=1;g.wait=G.t+1;g.tx=a-30;SND.play('no');this.face2='grumpy';this.ft=1;pop(a*U,(b-46)*U,'도리도리','#7a4a14',11);hint('고개를 돌렸어요. 천천히 따라가 줘요');return}
+  if(g.wait&&G.t<g.wait)return;
+  g.n=Math.min(1,g.n+dt/(g.k===3?.7:1.3));this.face2='closed';this.ft=.3;tick(.32,()=>{SND.play(g.k?'munch':'bub');pop((a+rand(-26,26))*U,(b-34)*U,g.k===0?'할짝':g.k===3?'꿀꺽':'냠','#7a4a14',11)})};
+HM.drawCare=function(){const g=this.g;if(g.end)return;const d=Math.hypot(g.tx-g.x,g.ty-g.y),n=Math.floor(d/9);
+  if(g.k!==2&&!(g.k===4&&g.blow<1)&&!g.back&&g.n<.95)for(let i=2;i<n;i++){const u=(i+(G.t*2%1))/n;if(u<1)box('#fffbe8',lerp(g.x,g.tx,u),lerp(g.y,g.ty,u),2,2)}
+  if(g.k===1){for(const s of[-1,1])spr(IT.up||(IT.up=grid(`...r...\n..rrr..\n.rrrrr.\nrrrrrrr`,{r:'#e5484d'},1)),(G.PW>>1)+s*34,g.y-12-(G.t*4&1)*2);return}
+  if(g.k===2&&!g.on){const x=(G.PW>>1)+Math.sin(G.t*3)*34;box('#fffbe8',x,this.at()[1]+40,3,3)}
+  spr(handSpr(),g.x+16,g.y+9);spr(IT.need[g.k],g.x,g.y);
+  if(g.k===4&&g.blow<1)for(let i=0;i<4;i++){const u=(G.t*.7+i/4)%1;disc(g.on?'#dfe9f2':'#ffffff',g.x-7+i*4+Math.sin(u*7+i)*2+(g.on?-u*16:0),g.y-10-u*24*(1-g.blow*.7),Math.max(1,3-u*3*(.4+g.blow)))}
+  const p=g.k===4&&g.blow<1?g.blow:g.n;if(p>.02&&p<1&&g.k!==5)bar((G.PW>>1)-45,G.PH-18,90,p,'#8fd07a','#d6f0b0')};
+async function handCare(k){const[a,b]=HM.at(),x=a+Math.min(94,(G.PW>>1)-34),y=Math.min(b+62,G.PH-22),g=HM.g={k,n:0,on:0,idle:0,blow:0,x,y,sx:x,sy:y,tx:a+(k===3?6:10),ty:b+24};
+  if(k===1){g.x=g.sx=g.tx=a;g.y=g.sy=Math.min(b+112,G.PH-14);g.ty=b+52}if(k===5){g.tx=a;g.ty=b+52}
+  hint(CARE[k]);await until(()=>g.n>=1);g.end=1;hint('');if(k===1)HM.blank=1;if(k===5)HM.toy=1;HM.g=null}
 async function careGame(){
-  G.scene=HM;HM.init('autumn');G.parts=[];bare();buttons();SND.music('home');await unfade(.8);await say(`그날부터 나는 ${N()}의 간호사가 됐어요.`);await say('무엇이 필요한지 잘 살펴보고, 알맞은 걸 골라 줘요. 서두르지 않아도 괜찮아요.');
-  const seq=[...shuffle([0,1,2,3,4,5]),...shuffle([0,2,3,5])];for(let i=0;i<seq.length;i++){const k=seq[i],t=NEED[k][1];HM.face=k===3?'grumpy':'tired';HM.ord=shuffle([0,1,2,3,4,5]);$('note').textContent=t;$('note').classList.add('on');noteT=0;if(k===3)SND.play('cough');else if(k!==5)SND.play('whine');HM.on=1;
+  G.scene=HM;HM.init('autumn');G.parts=[];bare();buttons();SND.music('home');await unfade(.8);await say(`그날부터 나는 ${N()}의 간호사가 됐어요.`);await say('무엇이 필요한지 잘 살펴보고, 알맞은 걸 골라 손으로 직접 챙겨 줘요. 서두르지 않아도 괜찮아요.');
+  const seq=[...shuffle([0,1,2,3,4,5]),...shuffle([0,2,3,4]).slice(0,2)];for(let i=0;i<seq.length;i++){const k=seq[i],t=NEED[k][1];HM.face=k===3?'grumpy':'tired';HM.ord=shuffle([0,1,2,3,4,5]);$('note').textContent=t;$('note').classList.add('on');noteT=0;if(k===3)SND.play('cough');else if(k!==5)SND.play('whine');HM.on=1;
     for(;;){HM.pick=null;await until(()=>HM.pick!==null);if(HM.pick===k)break;SND.play('no');HM.face2='grumpy';HM.ft=.6;pop(G.PW/2*U,(HM.at()[1]-46)*U,'도리도리','#7a4a14',11);await wait(.7)}
-    HM.on=0;$('note').classList.remove('on');HM.love=(i+1)/seq.length;HM.face2='happy';HM.ft=1.3;if(k===1)HM.blank=1;if(k===5)HM.toy=1;SND.play('pick');const[a,b]=HM.at();hearts(a*U,(b-40)*U,6);if(i===4)photo('내가 돌봐 줄 차례',a*U,b*U,420,true);await wait(1.4)}
+    HM.on=0;SND.play('pick');$('note').classList.remove('on');await handCare(k);HM.love=(i+1)/seq.length;HM.face2='happy';HM.ft=1.3;SND.play('yay');const[a,b]=HM.at();hearts(a*U,(b-40)*U,6);if(i===4)photo('내가 돌봐 줄 차례',a*U,b*U,420,true);await wait(1.4)}
   hint(`${J(N(),'을/를')} 꾹 눌러 쓰다듬어요`);HM.hold=0;await until(()=>HM.hold>3);hint('');HM.held=0;HM.face='closed';await say(`${J(N(),'은/는')} 내 손에 턱을 괴고 잠이 들었어요.`);await say('어릴 때 나를 지켜 주던 녀석을, 이제는 내가 지켜요.')}
 const bigShoe=()=>cached('bigshoe',()=>{const p=new Px(60,40,30,20);p.poly([[-22,8],[-22,-14],[-10,-14],[-4,-6],[8,-1],[21,3],[24,9]],RED,{dk:3,lt:2});p.poly([[-24,8],[25,8],[24,14],[-23,14]],['#8a7f96','#d6d0dc','#ffffff','#ffffff'],{dk:1,lt:1});for(const[x,y]of[[-6,-8],[-1,-4],[5,-1]])for(let i=0;i<7;i++)p.set(x-i,y+i*.7,'#ffffff');return p.ink().done()});
